@@ -64,7 +64,7 @@ main{overflow:auto;position:relative;-webkit-overflow-scrolling:touch}section{mi
 <g id="hero" aria-hidden="true"><g><ellipse cx="0" cy="1" rx="13" ry="3" fill="#0f2f3a" opacity=".3"/><path d="M-4-13-7-1M4-13l5 11" stroke="#0f2f3a" stroke-width="5" stroke-linecap="round"/><rect x="-15" y="-34" width="12" height="20" rx="5" fill="#17877f"/><rect x="-15" y="-37" width="12" height="6" rx="3" fill="#8fe0db"/><rect x="-7" y="-34" width="15" height="23" rx="6" fill="#fff"/><path d="M-7-26h15v4H-7z" fill="#ffd23f"/><path d="M4-28l10 6" stroke="#f7c8a0" stroke-width="5" stroke-linecap="round"/><path d="M15-38v39" stroke="#0f2f3a" stroke-width="2.5" stroke-linecap="round"/><circle cx="1" cy="-42" r="9" fill="#f7c8a0"/><path d="M-8-43a9 9 0 0 1 18-2h6v3H-8z" fill="#cb4b3a"/><circle cx="5" cy="-40" r="1.4" fill="#0f2f3a"/></g></g>
 </svg></div>
 <div class="plan"><div><h1 id="planTitle">ภารกิจวันนี้</h1><p class="soft" id="planSub"></p></div>
-<button class="btn go" id="goBtn" data-a="go">ฮึบ! เริ่มภารกิจ</button>
+<button class="btn go" id="goBtn" data-a="go">ฮึบ! เริ่มภารกิจ</button><button class="btn" data-a="all" style="margin-top:8px">ทบทวนรวดเดียวทั้งคลัง</button>
 <ul class="todo" id="todo"></ul></div>
 </section>
 
@@ -114,6 +114,7 @@ select,.field{min-height:46px;border:2px solid var(--edge);border-radius:13px;ba
 .skyhead{background:linear-gradient(var(--sky1),var(--sky2));color:light-dark(#0f2f3a,#eef8f5)}
 dialog{border:2px solid var(--edge);border-radius:24px;background:var(--card);color:var(--ink);width:min(560px,calc(100% - 24px));max-height:86dvh;padding:18px}dialog::backdrop{background:#04141bb0}dialog .btn.go{margin-top:10px}
 #drop{position:fixed;inset:0;z-index:20;background:#04141bcc;display:grid;place-items:center;padding:24px}#drop b{background:var(--card);color:var(--ink);border:3px dashed var(--rock);border-radius:24px;padding:28px 34px;font:600 22px/1.4 Mitr,sans-serif;text-align:center}
+.sched{list-style:none;margin:14px auto;padding:0;display:grid;gap:6px;max-width:300px;text-align:left}.sched li{background:var(--teal);border:2px solid var(--edge);border-radius:12px;padding:8px 14px;display:flex;justify-content:space-between}
 .imp{display:grid;gap:4px;max-height:40dvh;overflow:auto;margin:12px 0;border:2px solid var(--line);border-radius:16px;padding:10px 12px}.imp p{margin:0;line-height:1.5;overflow-wrap:anywhere}.imp p b{font-family:Anuphan,sans-serif}
 #toast{position:fixed;left:50%;top:calc(62px + env(safe-area-inset-top));transform:translateX(-50%);background:#0f2f3a;color:#fff;border:2px solid #ffd23f;padding:10px 16px;border-radius:14px;z-index:9;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100% - 32px)}#toast button{color:#ffd23f;font-weight:700;min-height:44px}
 </style>

@@ -71,13 +71,13 @@ function drawMap(){
 
 /* ---------- แฟลชการ์ด ---------- */
 const ses=()=>{const s=D.session;return s&&s.date===today()&&s.q.every(word)?s:null};
-let open=false,undo=null;
-function build(ids,extra){const t=today();let q;
+let open=false,undo=null,ALLQ={every:[],todo:[]};
+function build(ids,extra,once){const t=today();let q;
   if(ids)q=shuffle(ids);else{
     const P=pool(),due=P.filter(w=>{const c=card(w.id);return c.box>0&&c.due<=t}).sort((a,b)=>card(a.id).due<card(b.id).due?-1:1).slice(0,30).map(w=>w.id);
     const n=extra||Math.max(0,conf().n-day().new),fresh=P.filter(w=>!card(w.id).box).sort((a,b)=>(card(b.id).pri||0)-(card(a.id).pri||0)).slice(0,n).map(w=>w.id);
     q=[];while(due.length||fresh.length){q.push(...due.splice(0,2),...fresh.splice(0,1))}}
-  open=false;undo=null;if(!q.length)return null;const s={date:t,q,low:{},total:q.length,done:false};put('session',s);return s}
+  open=false;undo=null;if(!q.length)return null;const s={date:t,q,low:{},total:q.length,done:false,once:once?1:0};put('session',s);return s}
 function after(id,g){const c=card(id),w=Math.min(g,ses()?.low[id]??2),t=today(),ahead=c.box>0&&c.due>t;
   if(w===2)return ahead?{box:c.box,due:c.due}:(b=>({box:b,due:add(t,IV[b])}))(c.box?Math.min(c.box+1,MAX):2);
   if(w===1){const b=Math.max(1,c.box);return{box:b,due:add(t,Math.max(1,Math.round(IV[b]/2)))}}
@@ -86,13 +86,29 @@ function answer(g){const s0=ses();if(!s0||s0.done||!open)return;const id=s0.q[0]
   const s={...s0,q:s0.q.slice(1),low:{...s0.low}};
   if(g===2){const low=s.low[id]??2,was=card(id),r=after(id,2);put(k,{...was,...r,pri:0});delete s.low[id];s.done=!s.q.length;put('session',s);bump({rev:1,good:low===2?1:0,new:was.box?0:1,xp:[6,8,10][low]+(s.done?20:0),fin:s.done?1:0});
     if(s.done&&shUrl())pushSheet([today()],1)}
+  else if(s0.once){/* รอบจัดระดับ เห็นคำละครั้งเดียว ไม่วนกลับ ให้ระบบจัดวันมาเจอใหม่แทน */
+    const was=card(id),r=after(id,g);put(k,{...was,...r,pri:0});delete s.low[id];s.done=!s.q.length;put('session',s);
+    bump({rev:1,new:was.box?0:1,xp:(g?5:3)+(s.done?20:0),fin:s.done?1:0});
+    if(s.done&&shUrl())pushSheet([today()],1)}
   else{s.low[id]=Math.min(s.low[id]??2,g);s.q.splice(Math.min(s.q.length,g?6:3),0,id);put('session',s)}
   open=false;drawReview(true)}
 function back(){if(!undo)return;const u=undo;undo=null;put('session',u.s);if(u.c)put(u.k,u.c);else if(D[u.k])put(u.k,{box:0,due:''});if(D[u.dk]!==u.d)put(u.dk,u.d||day('x'));open=true;head();drawReview()}
+/* นับว่าแต่ละวันข้างหน้ามีคำรอทบทวนกี่คำ ใช้โชว์ผลหลังรอบจัดระดับ */
+function sched(){const t=today(),m=new Map();
+  for(const w of pool()){const c=card(w.id);if(!c.box||!c.due)continue;
+    const n=Math.max(0,Math.round((new Date(c.due+'T00:00')-new Date(t+'T00:00'))/864e5));
+    m.set(n,(m.get(n)||0)+1)}
+  return [...m].sort((a,b)=>a[0]-b[0]).slice(0,6)
+    .map(([n,c])=>`<li>${n<=0?'วันนี้':n===1?'พรุ่งนี้':'อีก '+n+' วัน'} <b>${c} คำ</b></li>`).join('')}
 const dayTxt=d=>{const n=Math.round((new Date(d+'T00:00')-new Date(today()+'T00:00'))/864e5);return n<=1?'เจออีกพรุ่งนี้':'เจออีก '+n+' วัน'};
 const TOP=`<svg viewBox="0 0 260 170" aria-hidden="true"><circle cx="196" cy="42" r="26" fill="var(--sun)"/><path d="M0 170c30-30 50-34 66-62 12-20 32-36 60-36s46 14 60 38c14 26 40 30 74 60z" fill="var(--rock)"/><path d="M140 73c22 4 36 18 46 37 14 26 40 30 74 60h-84c4-30-30-40-36-97z" fill="var(--rockd)"/><path d="M150 76V18" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path d="M150 18l40 12-40 14z" fill="#ffd23f" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/><g transform="translate(116 74) scale(1.25)">${HERO}</g></svg>`;
 function drawReview(fresh){const box=$('reviewBox');let s=ses();if(!s)s=day().fin?null:build();
-  if(!s||s.done){const d=day(),p=plan();box.innerHTML=`<div class="end">${TOP}<h1>${d.fin?'จำได้ครบทุกใบแล้ว!':'วันนี้ไม่มีคำที่ต้องทบทวน'}</h1><p>${d.fin?`วันนี้ตอบไป ${d.rev} คำ จำได้ตั้งแต่ครั้งแรก ${d.good} คำ เรียนต่อเนื่อง ${streak()} วัน`:'พักได้เลย หรือเลือกฝึกจากแคมป์บนแผนที่'}</p>${p.due?`<button class="btn" data-a="due">ทบทวนอีก ${p.due} คำที่ถึงเวลา</button>`:''}<button class="btn go" data-a="tomatch">ไปเล่นจับคู่</button><button class="btn" data-a="more">เรียนคำใหม่เพิ่ม 5 คำ</button>${undo?'<button class="btn" data-a="undo">ย้อนคำตอบล่าสุด</button>':''}</div>`;return}
+  if(!s||s.done){const d=day(),p=plan(),one=s&&s.once,sc=one?sched():'';
+    box.innerHTML=`<div class="end">${TOP}<h1>${one?'จัดตารางให้แล้ว!':d.fin?'จำได้ครบทุกใบแล้ว!':'วันนี้ไม่มีคำที่ต้องทบทวน'}</h1>
+<p>${one?`ไล่ดูไป ${s.total} คำ ระบบจัดวันที่จะเอากลับมาถามใหม่ให้แล้ว คำที่จำไม่ได้จะกลับมาเร็ว คำที่แม่นแล้วจะทิ้งช่วงนาน`
+  :d.fin?`วันนี้ตอบไป ${d.rev} คำ จำได้ตั้งแต่ครั้งแรก ${d.good} คำ เรียนต่อเนื่อง ${streak()} วัน`:'พักได้เลย หรือเลือกฝึกจากแคมป์บนแผนที่'}</p>
+${sc?`<ul class="sched">${sc}</ul>`:''}
+${p.due?`<button class="btn" data-a="due">ทบทวนอีก ${p.due} คำที่ถึงเวลา</button>`:''}<button class="btn go" data-a="tomatch">ไปเล่นจับคู่</button><button class="btn" data-a="more">เรียนคำใหม่เพิ่ม 5 คำ</button><button class="btn" data-a="all">ทบทวนรวดเดียวทั้งคลัง</button>${undo?'<button class="btn" data-a="undo">ย้อนคำตอบล่าสุด</button>':''}</div>`;return}
   const id=s.q[0],w=word(id),m=conf().m,done=s.total-new Set(s.q).size,pc=done/s.total*100;
   const en=`<div class="d word" lang="en">${h(w.w)}</div>`,ipa=`<p class="soft">${w.ipa?'/'+h(w.ipa)+'/ ':''}${h(w.pos)}</p>`,ths=`<div class="d th">${h(w.th)}</div>`,ex=w.ex?`<div class="ex"><p lang="en">${h(w.ex)} </p><p class="soft">${h(w.exTh)}</p></div>`:'';
   const ears=`<div class="row" style="justify-content:center">${snd(w.w)}<button class="btn" data-a="slow" data-w="${h(w.w)}">ฟังช้า ๆ</button></div>`;
@@ -384,6 +400,20 @@ function route(){const v=location.hash.slice(1);view=V[v]?v:'map';for(const k in
 const go=v=>{if(location.hash==='#'+v)route();else location.hash=v};
 const ACT={say:e=>say(e.dataset.w),slow:e=>say(e.dataset.w,.6),flip:()=>{if(!open){open=true;drawReview('flip')}},g:e=>answer(+e.dataset.g),undo:back,
   go:()=>{if(next==='more'){build(null,5);go('review')}else go(next)},tomatch:()=>{G=null;go('match')},due:()=>{build();drawReview(true)},more:()=>{build(null,5)?drawReview(true):toast('เรียนครบทุกคำในคลังแล้ว ค้นคำใหม่มาเพิ่มได้')},
+  all:()=>{const t=today(),P=pool();
+    ALLQ={every:P.map(w=>w.id),todo:P.filter(w=>{const c=card(w.id);return !c.box||c.due<=t}).map(w=>w.id)};
+    const d=$('dlg'),mins=n=>Math.max(1,Math.round(n*12/60));
+    d.innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2>ทบทวนรวดเดียว</h2><button class="btn" data-a="close">ปิด</button></div>
+<p>โหมดนี้จะเอาคำมาให้ดู <b>คำละครั้งเดียว ไม่วนซ้ำ</b> ต่างจากการทบทวนปกติที่คำซึ่งยังจำไม่ได้จะวนกลับมาจนกว่าจะตอบว่าจำได้</p>
+<p>พอตอบครบ ระบบจะจัดให้เองว่าแต่ละคำควรกลับมาถามอีกทีเมื่อไหร่ จำไม่ได้ก็กลับมาพรุ่งนี้ แม่นแล้วก็ทิ้งช่วงยาวขึ้นเรื่อย ๆ เหมาะกับใช้จัดระดับคำทั้งคลังครั้งแรก</p>
+<p>ชุดคำที่ใช้อยู่คือ ${h(SRC[conf().src])}</p>
+<button class="btn go" data-a="allgo" data-k="todo">คำใหม่และคำที่ถึงกำหนด ${ALLQ.todo.length} คำ<span class="soft"> ประมาณ ${mins(ALLQ.todo.length)} นาที</span></button>
+<button class="btn" data-a="allgo" data-k="every" style="margin-top:8px">ทุกคำในชุด ${ALLQ.every.length} คำ<span class="soft"> ประมาณ ${mins(ALLQ.every.length)} นาที รวมคำที่เพิ่งทบทวนไปแล้ว</span></button>
+<p class="soft" style="margin-top:12px">ออกกลางคันได้ ความคืบหน้าถูกเก็บไว้ กลับมากดทบทวนต่อได้เลย</p>`;
+    d.showModal();d.scrollTop=0},
+  allgo:e=>{const ids=ALLQ[e.dataset.k]||[];$('dlg').close();
+    if(!ids.length)return toast('ไม่มีคำในชุดนี้');
+    build(ids,0,1);go('review');drawReview(true)},
   shsave:()=>{const u=$('shUrl').value.trim(),s=$('shSec').value.trim();
     if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/.test(u))return shst('ลิงก์ยังไม่ถูก ต้องเป็นลิงก์ที่ลงท้ายด้วย /exec จากหน้า Deploy > Web app');
     localStorage[SHU]=u;localStorage[SHS]=s;$('shSec').value='';pushSheet([today()])},
