@@ -112,7 +112,10 @@ dialog{border:2px solid var(--edge);border-radius:24px;background:var(--card);co
 <h2>เหรียญรางวัล</h2><div class="medals" id="medals"></div>
 <h2>ตั้งค่า</h2><div class="set"><label>คำใหม่ต่อวัน<select id="setN"><option value="5">5 คำ</option><option value="8">8 คำ</option><option value="12">12 คำ</option><option value="20">20 คำ</option></select></label>
 <label>สำเนียง<select id="setA"><option value="en-US">อเมริกัน</option><option value="en-GB">อังกฤษ</option><option value="en-AU">ออสเตรเลีย</option></select></label>
-<label>อ่านออกเสียงอัตโนมัติ<select id="setP"><option value="1">เปิด</option><option value="0">ปิด</option></select></label></div>
+<label>อ่านออกเสียงอัตโนมัติ<select id="setP"><option value="1">เปิด</option><option value="0">ปิด</option></select></label>
+<label>ชุดคำที่ใช้ฝึก<select id="setSrc"><option value="all">ทั้งหมด</option><option value="base">เฉพาะคลัง TOEIC</option><option value="own">เฉพาะคำของฉัน</option></select></label>
+<label>เก็บคำที่ค้นด้วย AI เข้าคลังอัตโนมัติ<select id="setAuto"><option value="1">เก็บ</option><option value="0">ไม่เก็บ</option></select></label></div>
+<p class="soft" id="srcNote" aria-live="polite" style="margin-top:10px"></p>
 <h2>ค้นด้วย AI ฟรี (Gemini)</h2>
 <p>ใส่ API key ของ Google Gemini เพื่อค้นคำนอกคลังและอ่านรูป สร้างคีย์ฟรีที่ <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> คีย์จะเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น ไม่อยู่ในโค้ดบน GitHub</p>
 <p class="soft">แพ็กเกจฟรีของ Google อาจนำข้อความและรูปที่ส่งไปใช้ปรับปรุงผลิตภัณฑ์ อย่าถ่ายเอกสารลับของงาน</p>
