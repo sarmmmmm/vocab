@@ -103,7 +103,7 @@ function sched(){const t=today(),m=new Map();
 const dayTxt=d=>{const n=Math.round((new Date(d+'T00:00')-new Date(today()+'T00:00'))/864e5);return n<=1?'เจออีกพรุ่งนี้':'เจออีก '+n+' วัน'};
 const TOP=`<svg viewBox="0 0 260 170" aria-hidden="true"><circle cx="196" cy="42" r="26" fill="var(--sun)"/><path d="M0 170c30-30 50-34 66-62 12-20 32-36 60-36s46 14 60 38c14 26 40 30 74 60z" fill="var(--rock)"/><path d="M140 73c22 4 36 18 46 37 14 26 40 30 74 60h-84c4-30-30-40-36-97z" fill="var(--rockd)"/><path d="M150 76V18" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path d="M150 18l40 12-40 14z" fill="#ffd23f" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/><g transform="translate(116 74) scale(1.25)">${HERO}</g></svg>`;
 function drawReview(fresh){const box=$('reviewBox');let s=ses();if(!s)s=day().fin?null:build();
-  if(!s||s.done){const d=day(),p=plan(),one=s&&s.once,sc=one?sched():'';
+  if(!s||s.done){const d=day(),p=plan(),one=s&&s.once,big=s&&s.total>=20,sc=s&&s.done&&(one||big)?sched():'';
     box.innerHTML=`<div class="end">${TOP}<h1>${one?'จัดตารางให้แล้ว!':d.fin?'จำได้ครบทุกใบแล้ว!':'วันนี้ไม่มีคำที่ต้องทบทวน'}</h1>
 <p>${one?`ไล่ดูไป ${s.total} คำ ระบบจัดวันที่จะเอากลับมาถามใหม่ให้แล้ว คำที่จำไม่ได้จะกลับมาเร็ว คำที่แม่นแล้วจะทิ้งช่วงนาน`
   :d.fin?`วันนี้ตอบไป ${d.rev} คำ จำได้ตั้งแต่ครั้งแรก ${d.good} คำ เรียนต่อเนื่อง ${streak()} วัน`:'พักได้เลย หรือเลือกฝึกจากแคมป์บนแผนที่'}</p>
@@ -402,18 +402,22 @@ const ACT={say:e=>say(e.dataset.w),slow:e=>say(e.dataset.w,.6),flip:()=>{if(!ope
   go:()=>{if(next==='more'){build(null,5);go('review')}else go(next)},tomatch:()=>{G=null;go('match')},due:()=>{build();drawReview(true)},more:()=>{build(null,5)?drawReview(true):toast('เรียนครบทุกคำในคลังแล้ว ค้นคำใหม่มาเพิ่มได้')},
   all:()=>{const t=today(),P=pool();
     ALLQ={every:P.map(w=>w.id),todo:P.filter(w=>{const c=card(w.id);return !c.box||c.due<=t}).map(w=>w.id)};
-    const d=$('dlg'),mins=n=>Math.max(1,Math.round(n*12/60));
+    const d=$('dlg'),mn=n=>Math.max(1,Math.round(n*12/60)),A=ALLQ.todo.length,B=ALLQ.every.length;
+    const btn=(k,r,cls)=>{const n=k==='todo'?A:B;
+      return `<button class="btn ${cls}" data-a="allgo" data-k="${k}" data-r="${r}" style="margin-top:8px">${k==='todo'?'คำใหม่และคำที่ถึงกำหนด':'ทุกคำในชุด'} ${n} คำ<span class="soft"> ${r==='full'?`ประมาณ ${mn(n)}-${mn(n*2)} นาที`:`ประมาณ ${mn(n)} นาที`}</span></button>`};
     d.innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2>ทบทวนรวดเดียว</h2><button class="btn" data-a="close">ปิด</button></div>
-<p>โหมดนี้จะเอาคำมาให้ดู <b>คำละครั้งเดียว ไม่วนซ้ำ</b> ต่างจากการทบทวนปกติที่คำซึ่งยังจำไม่ได้จะวนกลับมาจนกว่าจะตอบว่าจำได้</p>
-<p>พอตอบครบ ระบบจะจัดให้เองว่าแต่ละคำควรกลับมาถามอีกทีเมื่อไหร่ จำไม่ได้ก็กลับมาพรุ่งนี้ แม่นแล้วก็ทิ้งช่วงยาวขึ้นเรื่อย ๆ เหมาะกับใช้จัดระดับคำทั้งคลังครั้งแรก</p>
-<p>ชุดคำที่ใช้อยู่คือ ${h(SRC[conf().src])}</p>
-<button class="btn go" data-a="allgo" data-k="todo">คำใหม่และคำที่ถึงกำหนด ${ALLQ.todo.length} คำ<span class="soft"> ประมาณ ${mins(ALLQ.todo.length)} นาที</span></button>
-<button class="btn" data-a="allgo" data-k="every" style="margin-top:8px">ทุกคำในชุด ${ALLQ.every.length} คำ<span class="soft"> ประมาณ ${mins(ALLQ.every.length)} นาที รวมคำที่เพิ่งทบทวนไปแล้ว</span></button>
-<p class="soft" style="margin-top:12px">ออกกลางคันได้ ความคืบหน้าถูกเก็บไว้ กลับมากดทบทวนต่อได้เลย</p>`;
+<p class="soft">ชุดคำที่ใช้อยู่คือ ${h(SRC[conf().src])}</p>
+<h3 style="margin:16px 0 0">จนจำได้ครบทุกใบ</h3>
+<p class="soft" style="margin:4px 0">กติกาเดียวกับการทบทวนปกติ คำที่ตอบว่ายังไม่แน่ใจหรือจำไม่ได้จะวนกลับมาใหม่ในรอบเดียวกัน จบได้ก็ต่อเมื่อตอบว่าจำได้แล้วครบทุกใบ เวลาที่ใช้ขึ้นกับว่าจำได้มากแค่ไหน</p>
+${btn('todo','full','go')}${btn('every','full','')}
+<h3 style="margin:20px 0 0">ดูครั้งเดียวจบ</h3>
+<p class="soft" style="margin:4px 0">เห็นคำละครั้งเดียว ไม่วนซ้ำ แล้วให้ระบบจัดวันกลับมาถามใหม่ให้ เหมาะกับใช้สำรวจว่าคำไหนรู้แล้วบ้าง ไม่เหมาะกับการท่องให้จำ</p>
+${btn('todo','once','')}${btn('every','once','')}
+<p class="soft" style="margin-top:14px">ทั้งสองแบบออกกลางคันได้ ความคืบหน้าถูกเก็บไว้ กลับมากดทบทวนต่อได้เลย</p>`;
     d.showModal();d.scrollTop=0},
   allgo:e=>{const ids=ALLQ[e.dataset.k]||[];$('dlg').close();
     if(!ids.length)return toast('ไม่มีคำในชุดนี้');
-    build(ids,0,1);go('review');drawReview(true)},
+    build(ids,0,e.dataset.r==='once'?1:0);go('review');drawReview(true)},
   shsave:()=>{const u=$('shUrl').value.trim(),s=$('shSec').value.trim();
     if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/.test(u))return shst('ลิงก์ยังไม่ถูก ต้องเป็นลิงก์ที่ลงท้ายด้วย /exec จากหน้า Deploy > Web app');
     localStorage[SHU]=u;localStorage[SHS]=s;$('shSec').value='';pushSheet([today()])},
