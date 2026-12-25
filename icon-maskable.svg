@@ -1,22 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="ฮึบ! ปีนเขาคำศัพท์">
 <defs>
 <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stop-color="#1e94a8"/><stop offset=".55" stop-color="#35b6c6"/><stop offset="1" stop-color="#c4f0e4"/>
+<stop offset="0" stop-color="#1e94a8"/><stop offset=".6" stop-color="#35b6c6"/><stop offset="1" stop-color="#c4f0e4"/>
 </linearGradient>
-<path id="peak" d="M-20 532 L186 168 L300 352 L356 266 L532 532 Z"/>
+<path id="peak" d="M-16 540 C 34 392 118 252 196 180 Q 248 132 300 180 C 378 252 462 392 512 540 Z"/>
 <clipPath id="inpeak"><use href="#peak"/></clipPath>
 <clipPath id="box"><rect width="512" height="512"/></clipPath>
-</defs><rect width="512" height="512" fill="url(#sky)"/><path d="M-20 392 Q110 318 240 372 Q370 426 532 352 L532 532 L-20 532 Z" fill="#93d8d1"/><g transform="translate(256 470) scale(.78) translate(-256 -470)">
-<circle cx="376" cy="138" r="56" fill="#ffd23f" stroke="#0f2f3a" stroke-width="14"/>
-
-<g stroke="#0f2f3a" stroke-width="15" stroke-linecap="round">
-<path d="M186 180 L186 58" fill="none"/>
-<path d="M192 64 L288 92 L192 124 Z" fill="#ffd23f" stroke-linejoin="round"/>
+</defs>
+<g clip-path="url(#box)">
+<rect width="512" height="512" fill="url(#sky)"/>
+<path d="M-16 412 Q96 352 212 396 Q340 444 528 376 L528 540 L-16 540 Z" fill="#93d8d1"/>
+<g id="art" transform="translate(256 430) scale(.76) translate(-256 -430)">
+<circle cx="404" cy="124" r="46" fill="#ffd23f" stroke="#0f2f3a" stroke-width="13"/>
+<g fill="none" stroke="#0f2f3a" stroke-width="11" stroke-linecap="round">
+<path d="M386 112v8M422 112v8"/><path d="M390 140q14 12 28 0"/>
+</g>
+<g stroke="#0f2f3a" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+<path d="M248 152 L248 44" fill="none"/>
+<path d="M254 50 L344 78 L254 110 Z" fill="#ffd23f"/>
 </g>
 <use href="#peak" fill="#f0704a"/>
 <g clip-path="url(#inpeak)">
-<path d="M186 168 L300 352 L356 266 L532 532 L186 532 Z" fill="#ff9e70"/>
-<path d="M186 168 L136 256 Q168 232 196 258 Q226 236 254 290 Z" fill="#ffe1c4" stroke="#0f2f3a" stroke-width="12" stroke-linejoin="round"/>
+<path d="M196 180 Q248 132 300 180 L332 212 q-24 18 -44 0 q-24 20 -46 0 q-22 16 -42 -4 Z" fill="#fff6ea" stroke="#0f2f3a" stroke-width="13" stroke-linejoin="round"/>
+<ellipse cx="150" cy="338" rx="33" ry="21" fill="#ff8c5c"/>
+<ellipse cx="346" cy="338" rx="33" ry="21" fill="#ff8c5c"/>
 </g>
 <use href="#peak" fill="none" stroke="#0f2f3a" stroke-width="16" stroke-linejoin="round"/>
-</g></svg>
+<g stroke="#0f2f3a" stroke-width="12">
+<circle cx="203" cy="306" r="31" fill="#fff"/>
+<circle cx="301" cy="306" r="31" fill="#fff"/>
+</g>
+<circle cx="210" cy="312" r="14" fill="#0f2f3a"/><circle cx="308" cy="312" r="14" fill="#0f2f3a"/>
+<circle cx="204" cy="305" r="5.5" fill="#fff"/><circle cx="302" cy="305" r="5.5" fill="#fff"/>
+<path d="M218 360 q34 34 68 0" fill="none" stroke="#0f2f3a" stroke-width="13" stroke-linecap="round"/>
+</g>
+</g>
+</svg>
