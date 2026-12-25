@@ -193,6 +193,94 @@ function save(i){const w=found.items[i],id=idOf(w);if(inDeck(id))return;
   const c=D['c.'+id],old=c&&c.w&&!c.del?c:null;
   put('c.'+id,{box:old?.box||0,due:old?.due||'',born:old?.born||Date.now(),pri:1,auto:0,del:false,w:wOf(w)})}
 
+/* ---------- เพิ่มศัพท์จากไฟล์ ---------- */
+const fstat=t=>{const e=$('fstat');if(e)e.textContent=t};
+const THC=/[\u0E00-\u0E7F]/,LAT=/^[A-Za-z][A-Za-z0-9 '’.\-]*$/,POSR=/^(n|v|adj|adv|prep|conj|pron|int|interj|phr|phrv|idiom)[\s.]*(v\.)?$/i;
+const SEPR=/\t+|\s*\|\s*|\s*;\s*|\s*,\s*|\s+[=:–—]\s+|\s+-\s+|\s{3,}/;
+const cut=s=>String(s??'').trim().slice(0,300);
+/* อ่านเป็น UTF-8 ก่อน ถ้าเพี้ยนค่อยลอง windows-874 เผื่อไฟล์ที่ Excel ไทยบันทึกมา */
+function dec(buf){let t=new TextDecoder('utf-8').decode(buf);
+  if(/\uFFFD/.test(t)){try{const b=new TextDecoder('windows-874').decode(buf);if(!/\uFFFD/.test(b))t=b}catch{}}
+  return t.replace(/^\uFEFF/,'')}
+let PDFJS=null;
+async function pdfText(file){fstat('กำลังเปิดตัวอ่าน PDF…');
+  if(!PDFJS){PDFJS=await import('./vendor/pdf.min.js');PDFJS.GlobalWorkerOptions.workerSrc='./vendor/pdf.worker.min.js'}
+  const task=PDFJS.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false}),doc=await task.promise;
+  const N=Math.min(doc.numPages,300),out=[];
+  try{for(let i=1;i<=N;i++){fstat(`กำลังอ่าน PDF หน้า ${i} จาก ${N}`);
+    const tc=await (await doc.getPage(i)).getTextContent();let line='',y=null;
+    for(const it of tc.items){if(typeof it.str!=='string')continue;const ty=it.transform?.[5];
+      if(y!=null&&ty!=null&&Math.abs(ty-y)>2.5&&line.trim()){out.push(line);line=''}
+      line+=it.str;if(ty!=null)y=ty;
+      if(it.hasEOL){if(line.trim())out.push(line);line='';y=null}}
+    if(line.trim())out.push(line)}}finally{try{await task.destroy()}catch{}}
+  return out.join('\n')}
+/* คำศัพท์ที่รับได้ ต้องสั้น ไม่เกิน 3 คำ และไม่ลงท้ายด้วยจุด เพื่อไม่ให้ประโยคตัวอย่างถูกเข้าใจผิดว่าเป็นคำศัพท์ */
+const okW=s=>s.length<=36&&!/\.$/.test(s)&&s.trim().split(/\s+/).length<=3;
+function mk(p,full){
+  if(full){const[w,pos,ipa,th,ex,exTh]=p.map(cut);
+    return w&&th&&LAT.test(w)&&THC.test(th)?{w,pos,ipa:ipa.replace(/^\/|\/$/g,''),th,ex,exTh}:null}
+  let w='',pos='',ipa='',ex='';const th=[];
+  for(const x of p){
+    if(!ipa&&/^\/.+\/$/.test(x)){ipa=cut(x.slice(1,-1));continue}
+    if(!pos&&!THC.test(x)&&POSR.test(x)){pos=cut(x);continue}
+    if(THC.test(x)){th.push(cut(x));continue}
+    if(!w){const m=x.match(/^([A-Za-z][A-Za-z0-9 '’.\-]*?)\s*(?:\(([^)]{1,14})\))?$/);
+      if(m&&m[1]&&okW(m[1])){w=cut(m[1]);if(m[2]&&!pos)pos=cut(m[2]);continue}}
+    if(!ex&&/[A-Za-z]/.test(x)&&x.length>6)ex=cut(x)}
+  if(!w||!th.length)return null;
+  let main=th.join(', '),exTh='';
+  if(th.length>1&&ex){exTh=th[th.length-1];main=th.slice(0,-1).join(', ')}
+  return{w,pos,ipa,th:main,ex,exTh}}
+function rowsFrom(txt){const out=[],skip=[];
+  for(const raw of txt.split(/\r?\n/)){
+    let s=raw.replace(/[\u00a0\u200b]/g,' ').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,' ').trim();
+    if(!s)continue;
+    s=s.replace(/^(\d{1,4})\s*[.)\]]\s+/,'').trim();if(!s)continue;
+    const bar=s.split('|').map(x=>x.trim()),full=bar.length>=4&&bar.length<=6;
+    let parts=full?bar:s.split(SEPR).map(x=>x.trim()).filter(Boolean);
+    /* PDF ส่วนมากคั่นคำอังกฤษกับคำแปลด้วยเว้นวรรคเดียว ถ้าไม่มีตัวคั่นอื่นเลย ให้ตัดตรงรอยต่ออังกฤษ-ไทย */
+    if(parts.length===1&&THC.test(s)&&/[A-Za-z]/.test(s)){
+      const m=s.match(/^(.*?[A-Za-z0-9.)\]'’])\s*([\u0E00-\u0E7F].*)$/);
+      if(m)parts=[m[1].trim(),m[2].trim()]}
+    const r=mk(parts,full);
+    if(r)out.push(r);else if(/[A-Za-z]/.test(s)||THC.test(s))skip.push(s.slice(0,70))}
+  return{out,skip}}
+function prep(rows){const seen=new Set(),add=[],dup=[];
+  for(const w of rows){const id=idOf(w);
+    if(seen.has(id)){dup.push(w);continue}seen.add(id);
+    (inLib(id)||inDeck(id)?dup:add).push(w)}
+  return{add,dup}}
+let PEND=null;
+function askImport(add,dup,skip,name){const d=$('dlg');
+  d.innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2>เพิ่มศัพท์จากไฟล์</h2><button class="btn" data-a="close">ปิด</button></div>
+<p class="soft">${h(name)}</p><p><b>คำใหม่ ${add.length} คำ</b> · ซ้ำกับที่มีอยู่แล้ว ${dup.length} คำ · อ่านไม่ออก ${skip.length} บรรทัด</p>
+${add.length?`<div class="imp">${add.slice(0,60).map(w=>`<p><b lang="en">${h(w.w)}</b> — ${h(w.th)}</p>`).join('')}${add.length>60?`<p class="soft">และอีก ${add.length-60} คำ</p>`:''}</div>
+<p>จะให้คำพวกนี้เข้าคิวเรียนแบบไหน</p>
+<button class="btn go" data-a="impgo" data-d="1">เข้ากองฝึก ให้เรียนก่อนคำอื่น</button>
+<button class="btn" data-a="impgo" data-d="0" style="margin-top:8px">เข้าคลังเฉย ๆ ใช้ในเกมจับคู่ได้ ค่อยเรียนทีหลัง</button>`
+:'<p>ไม่พบคำที่เพิ่มได้ในไฟล์นี้ กดปุ่ม “ดูรูปแบบที่อ่านได้” เพื่อดูว่าต้องจัดบรรทัดยังไง</p>'}
+${skip.length?`<details style="margin-top:14px"><summary style="min-height:44px">ดูบรรทัดที่อ่านไม่ออก</summary><div class="imp">${skip.slice(0,40).map(s=>`<p class="soft">${h(s)}</p>`).join('')}</div></details>`:''}`;
+  PEND=add;d.showModal();d.scrollTop=0}
+function doImport(deck){const a=PEND||[];let n=0;
+  for(const w of a){const id=idOf(w);if(inLib(id)||inDeck(id))continue;
+    put('c.'+id,{box:0,due:'',pri:deck?1:-1,imp:1,born:Date.now(),w:wOf(w)});n++}
+  PEND=null;$('dlg').close();G=null;fstat(`เพิ่มเข้าคลังแล้ว ${n} คำ`);drawList();head();
+  toast(`เพิ่ม ${n} คำเข้าคลังแล้ว`+(deck?' จะโผล่มาให้เรียนรอบถัดไป':' ใช้ในเกมจับคู่ได้เลย'))}
+async function takeFile(f){if(!f)return;const n=f.name.toLowerCase();
+  if(f.size>25e6)return toast('ไฟล์ใหญ่เกิน 25 MB');
+  try{if(n.endsWith('.json'))return impBackup(f);
+    fstat('กำลังอ่านไฟล์…');
+    const txt=n.endsWith('.pdf')||f.type==='application/pdf'?await pdfText(f):dec(await f.arrayBuffer());
+    if(!txt.trim()){fstat('');return toast('ไฟล์นี้ไม่มีข้อความให้อ่าน ถ้าเป็น PDF ที่สแกนมาเป็นรูป ต้องแปลงเป็นข้อความก่อน')}
+    const {out,skip}=rowsFrom(txt),{add,dup}=prep(out.slice(0,3000));
+    fstat('');askImport(add,dup,skip,f.name)}
+  catch(e){fstat('');toast('อ่านไฟล์ไม่สำเร็จ: '+String(e&&e.message||e).slice(0,90))}}
+$('wfile').onchange=e=>{const f=e.target.files[0];e.target.value='';takeFile(f)};
+addEventListener('dragover',e=>{if(!e.dataTransfer?.types?.includes('Files'))return;e.preventDefault();e.dataTransfer.dropEffect='copy';$('drop').hidden=false});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').hidden=true});
+addEventListener('drop',e=>{if(!e.dataTransfer?.files?.length)return;e.preventDefault();$('drop').hidden=true;takeFile(e.dataTransfer.files[0])});
+
 /* ---------- ผลงาน ---------- */
 const medal=(t,i)=>`<svg viewBox="0 0 84 92" aria-hidden="true"><path d="M24 2h14l8 34H34zM60 2H46l-8 34h12z" fill="${i%2?'#17877f':'#cb4b3a'}"/><circle cx="42" cy="58" r="31" fill="#e0a81e"/><circle cx="42" cy="56" r="31" fill="#ffd23f"/><circle cx="42" cy="56" r="24" fill="none" stroke="#e0a81e" stroke-width="3"/><text x="42" y="${64}" text-anchor="middle" font-family="Mitr,sans-serif" font-weight="600" font-size="${t.length>2?19:25}" fill="#0f2f3a">${t}</text></svg>`;
 const keyst=t=>$('keyst').textContent=t;
@@ -220,6 +308,13 @@ function route(){const v=location.hash.slice(1);view=V[v]?v:'map';for(const k in
 const go=v=>{if(location.hash==='#'+v)route();else location.hash=v};
 const ACT={say:e=>say(e.dataset.w),slow:e=>say(e.dataset.w,.6),flip:()=>{if(!open){open=true;drawReview('flip')}},g:e=>answer(+e.dataset.g),undo:back,
   go:()=>{if(next==='more'){build(null,5);go('review')}else go(next)},tomatch:()=>{G=null;go('match')},due:()=>{build();drawReview(true)},more:()=>{build(null,5)?drawReview(true):toast('เรียนครบทุกคำในคลังแล้ว ค้นคำใหม่มาเพิ่มได้')},
+  impgo:e=>doImport(e.dataset.d==='1'),
+  fmt:()=>{const d=$('dlg');d.innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2>รูปแบบที่อ่านได้</h2><button class="btn" data-a="close">ปิด</button></div>
+<p>หนึ่งคำต่อหนึ่งบรรทัด คั่นคำอังกฤษกับคำแปลด้วยเครื่องหมายใดก็ได้ต่อไปนี้ จุลภาค เส้นตั้ง แท็บ อัฒภาค เท่ากับ ทวิภาค ยัติภังค์ที่มีเว้นวรรคขนาบ หรือเว้นวรรคติดกันสามเคาะขึ้นไป เลขลำดับหน้าบรรทัดจะถูกตัดให้เอง</p>
+<div class="imp"><p>schedule, ตารางเวลา</p><p>colleague | เพื่อนร่วมงาน</p><p>1. deadline - กำหนดส่ง, เส้นตาย</p><p>submit&#9;ส่ง, ยื่น</p></div>
+<p>ถ้าอยากใส่ครบทุกช่อง ใช้เส้นตั้งคั่น 6 ช่องตามลำดับนี้ คำอังกฤษ ชนิดคำ IPA คำแปล ประโยคตัวอย่าง คำแปลประโยค</p>
+<div class="imp"><p>notify|v.|ˈnoʊtɪfaɪ|แจ้งให้ทราบ|Please notify us of any changes.|กรุณาแจ้งเราหากมีการเปลี่ยนแปลง</p></div>
+<p class="soft">บรรทัดที่ไม่มีคำอังกฤษหรือไม่มีตัวอักษรไทยเลยจะถูกข้าม เช่น หัวกระดาษหรือเลขหน้าใน PDF</p>`;d.showModal();d.scrollTop=0},
   tile:e=>tap(+e.dataset.i,e),again:newGame,tosearch:()=>go('search'),toset:()=>{go('progress');setTimeout(()=>$('setSrc')?.scrollIntoView({block:'center'}),80)},camp:e=>camp(+e.dataset.i),close:()=>$('dlg').close(),drill:e=>{build(BASE.filter(w=>w.camp===+e.dataset.i).map(w=>w.id));$('dlg').close();go('review')},
   savekey:async()=>{const v=$('setK').value.trim();if(!v)return toast('วางคีย์ในช่องก่อน');localStorage[KEYK]=v;delete localStorage[MODK];$('setK').value='';$('keyst').dataset.t=1;keyst('กำลังทดสอบ…');
     try{const c=await gList(v,undefined,true);keyst('ใช้ได้ จะลองรุ่นนี้ก่อน: '+c[0]+(c.length>1?' (สำรอง '+c.slice(1).join(', ')+')':''))}catch(e){keyst(emsg(e))}},
@@ -228,11 +323,12 @@ const ACT={say:e=>say(e.dataset.w),slow:e=>say(e.dataset.w,.6),flip:()=>{if(!ope
   filt:e=>{filt=e.dataset.k;shown=40;drawList()},morelist:()=>{shown+=60;drawList()},stop:()=>ctl?.abort(),save:e=>{save(+e.dataset.i);drawFound();drawList()},saveall:()=>{found.items.forEach((_,i)=>save(i));drawFound();drawList();toast('เก็บแล้ว คำพวกนี้จะมาก่อนในกองคำใหม่')},
   del:e=>{const k='c.'+e.dataset.id,c=D[k];put(k,{del:true,box:0,due:''});if(D.session?.q.includes(e.dataset.id)){const s=D.session,q=s.q.filter(x=>x!==e.dataset.id);put('session',{...s,q,total:Math.max(q.length,s.total-1),done:!q.length})}drawList();toast('ลบคำแล้ว','เอากลับมา',()=>{put(k,c);drawList()})}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)ACT[b.dataset.a](b)});
-document.addEventListener('change',async e=>{if(e.target.id==='imp'){const f=e.target.files[0];e.target.value='';if(!f)return;
+async function impBackup(f){
   try{const I=JSON.parse(await f.text()).D;if(!I||typeof I!=='object')throw 0;let n=0;
     for(const k in I){const r=I[k],l=D[k];if(!/^(c\.|d\.|settings$|session$)/.test(k)||!r||typeof r!=='object')continue;
       if(!l)D[k]=r;else if(k[0]==='d'){const m={...l,...r};for(const q in l)if(q!=='t'&&typeof l[q]==='number')m[q]=Math.max(l[q],+r[q]||0);D[k]=m}else if(r.t>l.t)D[k]=r;n++}
-    keep();head();render();toast('นำเข้าแล้ว '+n+' รายการ')}catch{toast('ไฟล์นี้ใช้ไม่ได้ ต้องเป็นไฟล์ที่ส่งออกจากเว็บนี้')}return}
+    keep();head();render();toast('นำเข้าแล้ว '+n+' รายการ')}catch{toast('ไฟล์สำรองนี้ใช้ไม่ได้ ต้องเป็นไฟล์ที่ส่งออกจากเว็บนี้')}}
+document.addEventListener('change',async e=>{if(e.target.id==='imp'){const f=e.target.files[0];e.target.value='';if(f)impBackup(f);return}
   if(e.target.id==='mode'){put('settings',{...conf(),m:e.target.value});open=false;drawReview(true)}});
 document.addEventListener('keydown',e=>{const c=e.target.closest?.('.camp');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();return camp(+c.dataset.i)}
   if(view!=='review'||/INPUT|SELECT|BUTTON/.test(e.target.tagName)&&e.key===' ')return;if(e.key===' '){e.preventDefault();ACT.flip()}else if('123'.includes(e.key))answer(e.key-1)});

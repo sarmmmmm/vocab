@@ -94,6 +94,11 @@ select,.field{min-height:46px;border:2px solid var(--edge);border-radius:13px;ba
 <div class="row" id="pics"><label class="btn pic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg>ถ่ายรูป<input type="file" id="cam" accept="image/*" capture="environment"></label>
 <label class="btn pic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3zM3 17l6-6 4 4 3-3 5 5"/></svg>เลือกรูป<input type="file" id="alb" accept="image/*"></label></div>
 <div id="result" aria-live="polite"></div></div></div>
+<div class="in"><h2>เพิ่มศัพท์จากไฟล์</h2>
+<p class="soft">ลากไฟล์มาวางตรงไหนก็ได้ของหน้าจอ หรือกดปุ่มเลือกไฟล์ รองรับ PDF ที่เป็นข้อความ (ไม่ใช่รูปสแกน), CSV, TSV และไฟล์ข้อความ อ่านในเครื่องคุณล้วน ๆ ไม่ส่งไฟล์ออกไปไหนและไม่ใช้ AI</p>
+<div class="row"><label class="btn pic">เลือกไฟล์<input type="file" id="wfile" accept=".pdf,.csv,.tsv,.txt,.md,.json,application/pdf,text/csv,text/plain"></label>
+<button class="btn" data-a="fmt">ดูรูปแบบที่อ่านได้</button></div>
+<p class="soft" id="fstat" aria-live="polite" style="margin-top:10px"></p></div>
 <div class="in"><h2>คลังศัพท์</h2><div class="pick" id="filt" style="margin:10px 0"></div><div id="list"></div></div></section>
 
 <style>
@@ -104,6 +109,8 @@ select,.field{min-height:46px;border:2px solid var(--edge);border-radius:13px;ba
 #v-progress h2{margin-top:34px}.set{display:grid;gap:12px;margin-top:12px}.set label{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .skyhead{background:linear-gradient(var(--sky1),var(--sky2));color:light-dark(#0f2f3a,#eef8f5)}
 dialog{border:2px solid var(--edge);border-radius:24px;background:var(--card);color:var(--ink);width:min(560px,calc(100% - 24px));max-height:86dvh;padding:18px}dialog::backdrop{background:#04141bb0}dialog .btn.go{margin-top:10px}
+#drop{position:fixed;inset:0;z-index:20;background:#04141bcc;display:grid;place-items:center;padding:24px}#drop b{background:var(--card);color:var(--ink);border:3px dashed var(--rock);border-radius:24px;padding:28px 34px;font:600 22px/1.4 Mitr,sans-serif;text-align:center}
+.imp{display:grid;gap:4px;max-height:40dvh;overflow:auto;margin:12px 0;border:2px solid var(--line);border-radius:16px;padding:10px 12px}.imp p{margin:0;line-height:1.5;overflow-wrap:anywhere}.imp p b{font-family:Anuphan,sans-serif}
 #toast{position:fixed;left:50%;top:calc(62px + env(safe-area-inset-top));transform:translateX(-50%);background:#0f2f3a;color:#fff;border:2px solid #ffd23f;padding:10px 16px;border-radius:14px;z-index:9;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100% - 32px)}#toast button{color:#ffd23f;font-weight:700;min-height:44px}
 </style>
 <section id="v-progress" hidden><div class="skyhead"><div class="in"><h1>ความก้าวหน้า</h1><div class="top3" id="top3"></div></div></div>
@@ -129,5 +136,5 @@ dialog{border:2px solid var(--edge);border-radius:24px;background:var(--card);co
 <a href="#match"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 4h7v7H3zM14 13h7v7h-7z"/><path d="M14 4h7v7h-7zM3 13h7v7H3z" stroke-dasharray="2.500 2.500"/></svg>จับคู่</a>
 <a href="#search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m16 16 5 5"/></svg>ค้นศัพท์</a>
 <a href="#progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20v-6M10 20V9M16 20v-8M21 20V4"/></svg>ผลงาน</a></nav>
-<dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
+<dialog id="dlg"></dialog><div id="drop" hidden><b>วางไฟล์เพื่อเพิ่มศัพท์</b></div><div id="toast" role="status" hidden></div>
 <script src="words.js"></script><script src="app.js"></script></body></html>
