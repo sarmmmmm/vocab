@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<title>ฮึบ! ปีนเขาคำศัพท์</title>
+<meta name="description" content="เว็บฝึกศัพท์อังกฤษ TOEIC แบบเกมปีนเขา ค้นศัพท์ด้วยการพิมพ์หรือรูปถ่าย แฟลชการ์ดทบทวนแบบเว้นระยะ เกมจับคู่ และเสียงอ่าน"><meta name="theme-color" content="#35b6c6"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Mitr:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#0f2f3a,#eef8f5);--soft:light-dark(#43626b,#a9c6c8);--bg:light-dark(#fff,#0c2530);--card:light-dark(#fff,#153a47);--line:light-dark(#d5e4e4,#2b5360);
+--sky1:light-dark(#35b6c6,#0a2738);--sky2:light-dark(#c4f0e4,#27717c);--far:light-dark(#93d8d1,#1b5260);--rock:light-dark(#f0704a,#b04537);--rockd:light-dark(#cb4b3a,#7c2d32);--rockl:light-dark(#ff9e70,#dc6d4d);--trail:light-dark(#ffe1c4,#f0b48f);
+--sun:#ffd23f;--teal:light-dark(#8fe0db,#0f3f4c);--coral:light-dark(#ff9c78,#59262b);--gold:light-dark(#ffdc5c,#4b3d12);--edge:light-dark(#0f2f3a,#04141b);--good:light-dark(#0b7f79,#63d6c9);--bad:light-dark(#b52f22,#ff9c86)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Anuphan,"Noto Sans Thai",Thonburi,sans-serif;overflow:hidden;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
+h1,h2,h3,.d{font-family:Mitr,Anuphan,"Noto Sans Thai",sans-serif;font-weight:600;line-height:1.25;margin:0}h1{font-size:clamp(26px,4vw,36px)}h2{font-size:21px}p{margin:0}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}[hidden]{display:none!important}
+.btn{min-height:48px;padding:10px 20px;border-radius:14px;background:var(--card);border:2px solid var(--edge);box-shadow:0 4px 0 var(--edge);font-weight:600;line-height:1.3}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}.btn:disabled{opacity:.5;cursor:default}
+.btn.go{background:var(--sun);color:#0f2f3a;font:600 19px/1.3 Mitr,Anuphan,sans-serif;width:100%;min-height:58px}
+.snd{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:light-dark(#dff5f2,#1f4d5b);color:var(--ink)}.snd svg{width:22px}
+.soft{color:var(--soft)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}svg{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{display:flex;align-items:center;gap:14px;padding:calc(8px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));background:var(--bg);z-index:2}
+header .brand{font-size:23px;margin-right:auto;white-space:nowrap}.hud{display:flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap}.hud svg{width:22px;height:26px}
+.lv i{display:block;width:clamp(50px,16vw,120px);height:10px;border-radius:9px;background:var(--line);overflow:hidden}.lv i b{display:block;height:100%;background:var(--sun)}
+nav{display:flex;background:var(--bg);border-top:2px solid var(--line);padding:4px max(6px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+nav a{flex:1;min-height:54px;display:grid;place-items:center;align-content:center;gap:1px;color:var(--soft);text-decoration:none;font-size:13px;font-weight:600;border-radius:14px;white-space:nowrap}nav svg{width:25px;height:25px}nav a[aria-current]{color:#0f2f3a;background:var(--sun)}
+main{overflow:auto;position:relative;-webkit-overflow-scrolling:touch}section{min-height:100%}#v-review,#v-match{display:grid}
+.in{max-width:880px;margin:auto;padding:20px max(16px,env(safe-area-inset-right)) 32px max(16px,env(safe-area-inset-left))}
+@media(min-width:900px){body{grid-template:auto minmax(0,1fr)/104px minmax(0,1fr)}header{grid-column:1/3}nav{grid-area:2/1;flex-direction:column;gap:6px;border:0;padding:8px}nav a{flex:none;min-height:72px}main{grid-area:2/2}}
+</style>
+<header><span class="d brand">ฮึบ!</span>
+<span class="hud" title="เรียนต่อเนื่อง"><svg viewBox="0 0 22 26" aria-hidden="true"><path d="M11 1c1 5 8 8 8 15a8 8 0 0 1-16 1c0-4 2-5 3-8 1 1 2 2 2 3 2-3 3-6 3-11z" fill="#f0704a"/><path d="M11 13c1 3 4 4 4 7a4 4 0 0 1-8 0c0-3 3-4 4-7z" fill="#ffd23f"/></svg><span id="streak">0 วัน</span></span>
+<span class="hud lv"><span id="level">เลเวล 1</span><i><b id="xpbar" style="width:0"></b></i></span></header>
+<main id="main">
+
+<style>
+#v-map{display:grid;grid-template-rows:auto 1fr}.world{position:relative;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2) 85%);height:clamp(350px,51dvh,760px)}
+.world>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.camp{cursor:pointer}.camp text{font:600 14px Anuphan,"Noto Sans Thai",sans-serif;fill:#0f2f3a;text-anchor:middle}.camp:focus-visible{outline:none}.camp:focus-visible .hit{stroke:#0f2f3a;stroke-width:4}
+#hero{transition:transform .9s cubic-bezier(.3,1.4,.5,1)}#hero g{animation:bob 2.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-3px)}}
+.plan{background:var(--bg);padding:18px max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left));display:grid;gap:14px;align-content:start}.plan>*{max-width:640px;width:100%;margin-inline:auto}
+.todo{list-style:none;padding:0;margin:0;display:grid}.todo li{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.todo li:last-child{border:0}.todo svg{width:28px;flex:none}.todo b{display:block;font-weight:600;line-height:1.35}
+@media(min-width:900px){#v-map{grid-template:1fr/minmax(0,1.65fr) minmax(300px,1fr);height:100%}.world{height:auto}.plan{align-content:center;padding:24px}}
+</style>
+<section id="v-map">
+<div class="world"><svg viewBox="0 0 400 440" preserveAspectRatio="xMidYMax meet" role="group" aria-label="แผนที่ภูเขา 8 แคมป์">
+<circle cx="330" cy="62" r="34" fill="light-dark(#ffd23f,#fff3c4)"/><circle cx="330" cy="62" r="50" fill="light-dark(#ffd23f,#fff3c4)" opacity=".22"/>
+<g fill="light-dark(#fff,#4e8d95)"><path d="M20 92a14 14 0 0 1 14-14 20 20 0 0 1 38-4 15 15 0 0 1 24 18z"/><path d="M-250 170a18 18 0 0 1 20-18 26 26 0 0 1 48-4 18 18 0 0 1 28 22zM520 130a18 18 0 0 1 20-18 26 26 0 0 1 48-4 18 18 0 0 1 28 22z"/></g>
+<path fill="var(--far)" d="M-900 440V300l90-50h70l60 60 100-90h90l80 80 70-40 100-70h70l70 80 60-20 100-90 60 10 90 90 90-50 80 60 70-90h90l90 100 80-40 70 60 90-70h80v400z"/>
+<path fill="var(--rockd)" opacity=".5" d="M-900 440v-70l120-40h90l80 50 110-60h80l90 60 100-30 230 20 200-40 90 40 100-60h90l90 60 110-40 120 40v70z"/>
+<path id="rock" fill="var(--rock)" d="M-70 440C-30 400 0 392 22 360c14-22 20-52 44-74 18-16 20-46 44-62 22-14 26-40 38-58 10-16 10-50 26-72 8-12 22-20 34-20s26 6 34 20c10 18 10 28 30 44 22 18 22 46 38 66 18 22 14 48 34 66 24 22 26 50 46 74 22 26 50 40 80 96z"/>
+<path fill="var(--rockd)" d="M242 94c10 18 10 28 30 44 22 18 22 46 38 66 18 22 14 48 34 66 24 22 26 50 46 74 22 26 50 40 80 96H352c8-34-26-52-22-84 4-26-28-40-26-70 2-26-22-36-24-62-2-24-26-34-26-58 0-20-10-30-26-42 6-4 10-4 14-0z"/>
+<path fill="var(--rockl)" d="M174 94c8-12 22-20 34-20-12 14-10 40-22 54-10 14-6 36-20 50-14 16-16 42-34 54-20 14-18 42-36 58-20 18-22 48-38 66-24 28-60 40-80 84h-48C-30 400 0 392 22 360c14-22 20-52 44-74 18-16 20-46 44-62 22-14 26-40 38-58 10-16 10-50 26-72z"/>
+<g fill="none" stroke="var(--rockd)" stroke-width="3" stroke-linecap="round" opacity=".55"><path d="M160 340h44M250 262h30M150 196h26M236 392h52M60 372h28"/></g>
+<path id="trail" fill="none" stroke="var(--trail)" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 12" d=""/>
+<path fill="light-dark(#e2a06a,#4a2529)" d="M-900 440v-22c200-20 340 14 560 0 200-14 300-18 520-4 200 14 420-16 620 4 80 8 300-8 500 0v80H-900z"/>
+<g fill="light-dark(#17877f,#2f8c83)"><path d="M352 432v-46a7 7 0 0 1 14 0v10h7v-12a5 5 0 0 1 10 0v17a5 5 0 0 1-5 5h-12v26zM352 418h-10a5 5 0 0 1-5-5v-15a5 5 0 0 1 10 0v10h5zM-60 434v-36a7 7 0 0 1 14 0v36zM-46 420h12v-14a4 4 0 0 1 8 0v17a5 5 0 0 1-5 5h-15zM470 436v-50a8 8 0 0 1 16 0v50zM470 418h-14v-14a4 4 0 0 0-8 0v18a4 4 0 0 0 4 4h18z"/></g>
+<g id="camps"></g>
+<g id="hero" aria-hidden="true"><g><ellipse cx="0" cy="1" rx="13" ry="3" fill="#0f2f3a" opacity=".3"/><path d="M-4-13-7-1M4-13l5 11" stroke="#0f2f3a" stroke-width="5" stroke-linecap="round"/><rect x="-15" y="-34" width="12" height="20" rx="5" fill="#17877f"/><rect x="-15" y="-37" width="12" height="6" rx="3" fill="#8fe0db"/><rect x="-7" y="-34" width="15" height="23" rx="6" fill="#fff"/><path d="M-7-26h15v4H-7z" fill="#ffd23f"/><path d="M4-28l10 6" stroke="#f7c8a0" stroke-width="5" stroke-linecap="round"/><path d="M15-38v39" stroke="#0f2f3a" stroke-width="2.5" stroke-linecap="round"/><circle cx="1" cy="-42" r="9" fill="#f7c8a0"/><path d="M-8-43a9 9 0 0 1 18-2h6v3H-8z" fill="#cb4b3a"/><circle cx="5" cy="-40" r="1.4" fill="#0f2f3a"/></g></g>
+</svg></div>
+<div class="plan"><div><h1 id="planTitle">ภารกิจวันนี้</h1><p class="soft" id="planSub"></p></div>
+<button class="btn go" id="goBtn" data-a="go">ฮึบ! เริ่มภารกิจ</button>
+<ul class="todo" id="todo"></ul></div>
+</section>
+
+<style>
+#v-review{background:var(--teal)}#v-review .in{display:flex;flex-direction:column;gap:14px;width:100%;margin-block:0;max-width:720px}
+.rope{position:relative;height:14px;border-radius:9px;background:light-dark(#ffffffa0,#ffffff24);margin:20px 8px 0}.rope b{display:block;height:100%;border-radius:9px;background:var(--rock);transition:width .35s}.rope svg{position:absolute;width:32px;height:44px;bottom:2px;margin-left:-16px;transition:left .35s;overflow:visible}
+.flash{flex:1;min-height:330px;max-height:620px;background:var(--card);border:2px solid var(--edge);box-shadow:0 6px 0 var(--edge);border-radius:26px;padding:22px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;cursor:pointer}.flash.turn{animation:turn .3s}@keyframes turn{from{transform:scaleX(.05)}}
+.flash .word{font-size:clamp(34px,8.5vw,58px);line-height:1.15;overflow-wrap:anywhere}.flash .th{font-size:clamp(24px,5.5vw,34px)}.flash .snd{width:60px;height:60px}.flash .snd svg{width:30px}.ex{max-width:46ch;margin-top:8px;padding-top:12px;border-top:2px dashed var(--line)}
+.grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.grade .btn{padding:10px 4px;min-height:68px}.grade small{display:block;font-weight:500;font-size:13px}.g0{background:light-dark(#ffb39c,#7c2d32)}.g1{background:light-dark(#ffe58a,#6a5310)}.g2{background:light-dark(#fff,#17877f)}
+select,.field{min-height:46px;border:2px solid var(--edge);border-radius:13px;background:var(--card);padding:8px 12px;font-size:16px;max-width:100%}
+.end{text-align:center;display:grid;gap:14px;justify-items:center;margin:auto 0}.end>svg{width:min(260px,70vw)}.end .btn{min-width:min(280px,100%)}
+</style>
+<section id="v-review" hidden><div class="in" id="reviewBox"></div></section>
+
+<style>
+#v-match{background:var(--coral)}#v-match .in{display:flex;flex-direction:column;gap:14px;width:100%;margin-block:0}
+.tiles{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(58px,1fr);gap:10px;max-height:760px}.tile{border:2px solid var(--edge);box-shadow:0 4px 0 var(--edge);border-radius:16px;padding:6px 10px;font-weight:600;font-size:17px;line-height:1.3;background:var(--card);overflow-wrap:anywhere}.tile.en{font-family:Mitr,sans-serif;font-size:18px}
+.tile.sel{background:var(--sun);color:#0f2f3a}.tile.ok{visibility:hidden;opacity:0;transform:scale(.8);transition:.25s}.tile.no{background:light-dark(#ffd2c6,#8c3337);animation:shake .3s}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.sheet{background:var(--card);border:2px solid var(--edge);border-radius:20px;padding:6px 16px;width:100%;text-align:left}
+.w{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.w:last-child{border:0}.w>div{flex:1}.w b{font:600 17px/1.35 Mitr,Anuphan,sans-serif}.w p{line-height:1.45}.dots{display:flex;gap:3px;flex:none}.dots i{width:8px;height:16px;border-radius:3px;background:var(--line)}.dots i.on{background:var(--rock)}
+</style>
+<section id="v-match" hidden><div class="in" id="matchBox"></div></section>
+
+<style>
+.find{background:var(--gold)}.find form{display:flex;gap:10px;margin:12px 0}.find .field{flex:1;min-height:52px}.pic{display:inline-flex;align-items:center;gap:8px;cursor:pointer}.pic svg{width:22px}.pic input{position:absolute;opacity:0;width:1px;height:1px}.pic:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+.res{background:var(--card);border:2px solid var(--edge);border-radius:20px;padding:16px;margin-top:14px;display:grid;gap:8px}.res .top{display:flex;gap:12px;align-items:center}.res .top>div{flex:1}.res h3{font-size:24px;overflow-wrap:anywhere}
+.pick{display:flex;gap:6px;flex-wrap:wrap}.pick button{min-height:44px;padding:4px 14px;border-radius:12px;font-weight:600;border:2px solid var(--line)}.pick button[aria-pressed=true]{background:var(--sun);color:#0f2f3a;border-color:var(--sun)}
+</style>
+<section id="v-search" hidden><div class="find"><div class="in"><h1>ค้นความหมายศัพท์</h1>
+<form id="ask"><input class="field" id="q" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="พิมพ์อังกฤษหรือไทย" aria-label="คำที่ต้องการค้น"><button class="btn" id="askBtn">ค้นหา</button></form>
+<div class="row" id="pics"><label class="btn pic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg>ถ่ายรูป<input type="file" id="cam" accept="image/*" capture="environment"></label>
+<label class="btn pic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3zM3 17l6-6 4 4 3-3 5 5"/></svg>เลือกรูป<input type="file" id="alb" accept="image/*"></label></div>
+<div id="result" aria-live="polite"></div></div></div>
+<div class="in"><h2>คลังศัพท์</h2><div class="pick" id="filt" style="margin:10px 0"></div><div id="list"></div></div></section>
+
+<style>
+.medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:18px 12px;text-align:center;margin-top:14px}.medals svg{width:84px;margin:0 auto 6px}.medals b{display:block;line-height:1.35}.medals .off{opacity:.55}.medals .off svg{filter:grayscale(1)}
+.cols{display:flex;gap:5px;height:190px;align-items:flex-end;margin-top:12px}.cols div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:13px;line-height:1.3}.cols i{display:block;background:var(--rockl)}.cols i.k{background:var(--good)}.cols i:first-of-type{border-radius:5px 5px 0 0}.cols u{text-decoration:none;color:var(--soft);border-top:2px solid var(--line);padding-top:3px}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 12px;align-items:center;margin-top:12px}.bars i{height:22px;border-radius:6px;background:var(--rock)}
+.top3{display:flex;flex-wrap:wrap;gap:8px 34px;margin-top:12px}.top3 b{display:block;font:600 38px/1.1 Mitr,sans-serif}
+#v-progress h2{margin-top:34px}.set{display:grid;gap:12px;margin-top:12px}.set label{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.skyhead{background:linear-gradient(var(--sky1),var(--sky2));color:light-dark(#0f2f3a,#eef8f5)}
+dialog{border:2px solid var(--edge);border-radius:24px;background:var(--card);color:var(--ink);width:min(560px,calc(100% - 24px));max-height:86dvh;padding:18px}dialog::backdrop{background:#04141bb0}dialog .btn.go{margin-top:10px}
+#toast{position:fixed;left:50%;top:calc(62px + env(safe-area-inset-top));transform:translateX(-50%);background:#0f2f3a;color:#fff;border:2px solid #ffd23f;padding:10px 16px;border-radius:14px;z-index:9;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100% - 32px)}#toast button{color:#ffd23f;font-weight:700;min-height:44px}
+</style>
+<section id="v-progress" hidden><div class="skyhead"><div class="in"><h1>ความก้าวหน้า</h1><div class="top3" id="top3"></div></div></div>
+<div class="in"><h2 style="margin-top:0">ศัพท์ที่จำได้ 14 วันล่าสุด</h2><p class="soft" id="chartNote"></p><div class="cols" id="cols"></div>
+<h2>คำทั้งหมดอยู่ตรงไหนแล้ว</h2><div class="bars" id="boxes"></div>
+<h2>เหรียญรางวัล</h2><div class="medals" id="medals"></div>
+<h2>ตั้งค่า</h2><div class="set"><label>คำใหม่ต่อวัน<select id="setN"><option value="5">5 คำ</option><option value="8">8 คำ</option><option value="12">12 คำ</option><option value="20">20 คำ</option></select></label>
+<label>สำเนียง<select id="setA"><option value="en-US">อเมริกัน</option><option value="en-GB">อังกฤษ</option><option value="en-AU">ออสเตรเลีย</option></select></label>
+<label>อ่านออกเสียงอัตโนมัติ<select id="setP"><option value="1">เปิด</option><option value="0">ปิด</option></select></label></div>
+<h2>ค้นด้วย AI ฟรี (Gemini)</h2>
+<p>ใส่ API key ของ Google Gemini เพื่อค้นคำนอกคลังและอ่านรูป สร้างคีย์ฟรีที่ <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> คีย์จะเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น ไม่อยู่ในโค้ดบน GitHub</p>
+<p class="soft">แพ็กเกจฟรีของ Google อาจนำข้อความและรูปที่ส่งไปใช้ปรับปรุงผลิตภัณฑ์ อย่าถ่ายเอกสารลับของงาน</p>
+<div class="set"><input class="field" id="setK" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="วางคีย์ที่นี่" aria-label="Gemini API key"><div class="row"><button class="btn" data-a="savekey">บันทึกและทดสอบ</button><button class="btn" data-a="delkey">ลบคีย์</button></div><p class="soft" id="keyst" aria-live="polite"></p></div>
+<h2>สำรองข้อมูล</h2><div class="row"><button class="btn" data-a="exp">ส่งออกไฟล์</button><label class="btn pic">นำเข้าไฟล์<input type="file" id="imp" accept="application/json,.json"></label></div>
+<p class="soft" id="sync" style="margin-top:14px"></p></div></section>
+</main>
+<nav aria-label="เมนูหลัก">
+<a href="#map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 20 9 7l4 6 2-3 7 10zM9 7V3l4 1.500L9 6"/></svg>แผนที่</a>
+<a href="#review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 7h12v14H4zM8 7V3h12v14h-4"/></svg>ทบทวน</a>
+<a href="#match"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 4h7v7H3zM14 13h7v7h-7z"/><path d="M14 4h7v7h-7zM3 13h7v7H3z" stroke-dasharray="2.500 2.500"/></svg>จับคู่</a>
+<a href="#search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m16 16 5 5"/></svg>ค้นศัพท์</a>
+<a href="#progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20v-6M10 20V9M16 20v-8M21 20V4"/></svg>ผลงาน</a></nav>
+<dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
+<script src="words.js"></script><script src="app.js"></script></body></html>
