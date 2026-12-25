@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#1e94a8"/><stop offset=".55" stop-color="#35b6c6"/><stop offset="1" stop-color="#c4f0e4"/>
+</linearGradient>
+<path id="peak" d="M-20 532 L186 168 L300 352 L356 266 L532 532 Z"/>
+<clipPath id="inpeak"><use href="#peak"/></clipPath>
+<clipPath id="box"><rect width="512" height="512"/></clipPath>
+</defs><rect width="512" height="512" fill="url(#sky)"/><path d="M-20 392 Q110 318 240 372 Q370 426 532 352 L532 532 L-20 532 Z" fill="#93d8d1"/><g transform="translate(256 470) scale(.78) translate(-256 -470)">
+<circle cx="376" cy="138" r="56" fill="#ffd23f" stroke="#0f2f3a" stroke-width="14"/>
+
+<g stroke="#0f2f3a" stroke-width="15" stroke-linecap="round">
+<path d="M186 180 L186 58" fill="none"/>
+<path d="M192 64 L288 92 L192 124 Z" fill="#ffd23f" stroke-linejoin="round"/>
+</g>
+<use href="#peak" fill="#f0704a"/>
+<g clip-path="url(#inpeak)">
+<path d="M186 168 L300 352 L356 266 L532 532 L186 532 Z" fill="#ff9e70"/>
+<path d="M186 168 L136 256 Q168 232 196 258 Q226 236 254 290 Z" fill="#ffe1c4" stroke="#0f2f3a" stroke-width="12" stroke-linejoin="round"/>
+</g>
+<use href="#peak" fill="none" stroke="#0f2f3a" stroke-width="16" stroke-linejoin="round"/>
+</g></svg>
