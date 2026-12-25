@@ -131,6 +131,13 @@ dialog{border:2px solid var(--edge);border-radius:24px;background:var(--card);co
 <p>ใส่ API key ของ Google Gemini เพื่อค้นคำนอกคลังและอ่านรูป สร้างคีย์ฟรีที่ <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> คีย์จะเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น ไม่อยู่ในโค้ดบน GitHub</p>
 <p class="soft">แพ็กเกจฟรีของ Google อาจนำข้อความและรูปที่ส่งไปใช้ปรับปรุงผลิตภัณฑ์ อย่าถ่ายเอกสารลับของงาน</p>
 <div class="set"><input class="field" id="setK" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="วางคีย์ที่นี่" aria-label="Gemini API key"><div class="row"><button class="btn" data-a="savekey">บันทึกและทดสอบ</button><button class="btn" data-a="delkey">ลบคีย์</button></div><p class="soft" id="keyst" aria-live="polite"></p></div>
+<h2>บันทึกลง Google Sheet</h2>
+<p class="soft">ส่งสรุปรายวันขึ้นชีตของคุณเองอัตโนมัติทุกครั้งที่ทบทวนครบ หนึ่งวันหนึ่งแถว ส่งซ้ำวันเดิมจะทับแถวเดิมไม่เพิ่มซ้ำ ต้องติดตั้งสคริปต์ในชีตก่อนหนึ่งครั้ง</p>
+<div class="row"><button class="btn" data-a="shcode">ดูวิธีติดตั้ง 6 ขั้นตอน</button></div>
+<div class="set"><input class="field" id="shUrl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="วางลิงก์ Web App ที่นี่" aria-label="ลิงก์ Apps Script Web App">
+<input class="field" id="shSec" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="คำลับ ต้องตรงกับในสคริปต์" aria-label="คำลับ" style="margin-top:10px">
+<div class="row"><button class="btn go" data-a="shsave">บันทึกและทดสอบ</button><button class="btn" data-a="shall">ส่งย้อนหลังทั้งหมด</button><button class="btn" data-a="shoff">ลบลิงก์</button></div>
+<p class="soft" id="shst" aria-live="polite"></p></div>
 <h2>สำรองข้อมูล</h2><div class="row"><button class="btn" data-a="exp">ส่งออกไฟล์</button><label class="btn pic">นำเข้าไฟล์<input type="file" id="imp" accept="application/json,.json"></label></div>
 <p class="soft" id="sync" style="margin-top:14px"></p></div></section>
 </main>

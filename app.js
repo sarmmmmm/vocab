@@ -84,7 +84,8 @@ function after(id,g){const c=card(id),w=Math.min(g,ses()?.low[id]??2),t=today(),
   return{box:Math.max(1,c.box-2),due:add(t,1)}}
 function answer(g){const s0=ses();if(!s0||s0.done||!open)return;const id=s0.q[0],k='c.'+id,dk='d.'+today();undo={s:s0,k,c:D[k],dk,d:D[dk]};
   const s={...s0,q:s0.q.slice(1),low:{...s0.low}};
-  if(g===2){const low=s.low[id]??2,was=card(id),r=after(id,2);put(k,{...was,...r,pri:0});delete s.low[id];s.done=!s.q.length;put('session',s);bump({rev:1,good:low===2?1:0,new:was.box?0:1,xp:[6,8,10][low]+(s.done?20:0),fin:s.done?1:0})}
+  if(g===2){const low=s.low[id]??2,was=card(id),r=after(id,2);put(k,{...was,...r,pri:0});delete s.low[id];s.done=!s.q.length;put('session',s);bump({rev:1,good:low===2?1:0,new:was.box?0:1,xp:[6,8,10][low]+(s.done?20:0),fin:s.done?1:0});
+    if(s.done&&shUrl())pushSheet([today()],1)}
   else{s.low[id]=Math.min(s.low[id]??2,g);s.q.splice(Math.min(s.q.length,g?6:3),0,id);put('session',s)}
   open=false;drawReview(true)}
 function back(){if(!undo)return;const u=undo;undo=null;put('session',u.s);if(u.c)put(u.k,u.c);else if(D[u.k])put(u.k,{box:0,due:''});if(D[u.dk]!==u.d)put(u.dk,u.d||day('x'));open=true;head();drawReview()}
@@ -193,6 +194,79 @@ function save(i){const w=found.items[i],id=idOf(w);if(inDeck(id))return;
   const c=D['c.'+id],old=c&&c.w&&!c.del?c:null;
   put('c.'+id,{box:old?.box||0,due:old?.due||'',born:old?.born||Date.now(),pri:1,auto:0,del:false,w:wOf(w)})}
 
+/* ---------- บันทึกสรุปรายวันลง Google Sheet ---------- */
+const GAS=`const SECRET = 'เปลี่ยนคำลับนี้ด้วย';
+const TAB = 'สรุปรายวัน';
+const HEAD = ['วันที่','ทบทวน (คำ)','จำได้ครั้งแรก','คำใหม่','ค้นศัพท์','เกมจับคู่ (รอบ)','จับคู่ไม่พลาด','XP','จบภารกิจ','เรียนแล้วสะสม','แม่นแล้วสะสม','ต่อเนื่อง (วัน)','เกมเร็วสุด (วินาที)','อัปเดตล่าสุด'];
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(25000);
+  try {
+    const b = JSON.parse(e.postData.contents);
+    if (b.secret !== SECRET) return json({ ok: false, error: 'คำลับไม่ตรง' });
+    const sh = tab();
+    const last = sh.getLastRow();
+    const seen = last > 1 ? sh.getRange(2, 1, last - 1, 1).getDisplayValues().map(function (r) { return String(r[0]).trim() }) : [];
+    const now = new Date();
+    let saved = 0;
+    (b.rows || []).forEach(function (r) {
+      const line = [r.date, r.rev, r.good, r.fresh, r.look, r.match, r.perf, r.xp,
+        r.fin ? 'ใช่' : '', r.learned, r.known, r.streak, r.best, now];
+      const i = seen.indexOf(String(r.date).trim());
+      if (i >= 0) sh.getRange(i + 2, 1, 1, line.length).setValues([line]);
+      else { sh.appendRow(line); seen.push(String(r.date).trim()) }
+      saved++;
+    });
+    return json({ ok: true, saved: saved });
+  } catch (err) {
+    return json({ ok: false, error: String(err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function doGet() { return json({ ok: true, ping: 'ฮึบ' }) }
+
+function tab() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(TAB);
+  if (!sh) sh = ss.insertSheet(TAB);
+  sh.getRange('A:A').setNumberFormat('@');
+  if (sh.getLastRow() === 0) {
+    sh.appendRow(HEAD);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, HEAD.length).setFontWeight('bold');
+  }
+  return sh;
+}
+
+function json(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}`;
+const SHU='hueb-sheet',SHS='hueb-sheet-secret';
+const shUrl=()=>localStorage[SHU]||'',shSec=()=>localStorage[SHS]||'';
+const shst=t=>{const e=$('shst');if(e){e.textContent=t;e.dataset.t='1'}};
+const streakAt=dt=>{let n=0,d=dt;while(day(d).fin){n++;d=add(d,-1)}return n};
+function dayRow(dt){const d=day(dt);
+  return{date:dt,rev:d.rev|0,good:d.good|0,fresh:d.new|0,look:d.look|0,match:d.match|0,perf:d.perf|0,
+    xp:d.xp|0,fin:d.fin?1:0,learned:d.L|0,known:d.K|0,streak:streakAt(dt),best:+(conf().best||0)||''}}
+/* ส่งเป็น text/plain เพื่อให้เป็น simple request ไม่ต้อง preflight ซึ่ง Apps Script ไม่รองรับ */
+async function pushSheet(dates,quiet){const u=shUrl();
+  if(!u)return quiet?0:shst('ยังไม่ได้ใส่ลิงก์ Apps Script');
+  const rows=dates.map(dayRow);
+  if(!quiet)shst('กำลังส่ง '+rows.length+' วัน…');
+  let r;
+  try{r=await fetch(u,{method:'POST',headers:{'content-type':'text/plain;charset=utf-8'},body:JSON.stringify({secret:shSec(),rows})})}
+  catch(e){return shst('ต่อชีตไม่ได้ คำขอถูกปัดตกก่อนถึงปลายทาง ('+String(e&&e.message||e).slice(0,60)+') ตรวจว่าตอน Deploy ตั้ง Who has access เป็น Anyone')}
+  const txt=await r.text().catch(()=>'');
+  if(!r.ok)return shst(`ส่งไม่สำเร็จ [HTTP ${r.status}] ${txt.slice(0,140)}`);
+  let j=null;try{j=JSON.parse(txt)}catch{}
+  if(!j)return shst('ชีตตอบกลับมาไม่ใช่ JSON มักแปลว่าลิงก์ยังไม่ใช่ลิงก์ Deploy แบบ Web App: '+txt.slice(0,90));
+  if(!j.ok)return shst('ชีตปฏิเสธ: '+String(j.error||'').slice(0,140));
+  put('settings',{...conf(),shAt:Date.now()});
+  shst(`ส่งขึ้นชีตแล้ว ${j.saved} วัน เมื่อ ${new Date().toLocaleTimeString('th-TH')}`);return 1}
+
 /* ---------- เพิ่มศัพท์จากไฟล์ ---------- */
 const fstat=t=>{const e=$('fstat');if(e)e.textContent=t};
 const THC=/[\u0E00-\u0E7F]/,LAT=/^[A-Za-z][A-Za-z0-9 '’.\-]*$/,POSR=/^(n|v|adj|adv|prep|conj|pron|int|interj|phr|phrv|idiom)[\s.]*(v\.)?$/i;
@@ -294,6 +368,8 @@ function drawProgress(){const L=learned().length,K=known().length,wk=days().filt
   $('boxes').innerHTML=B.map(([n,c])=>`<span>${n}</span><i style="width:${c/A.length*100}%"></i><b>${c}</b>`).join('');
   const W=won();$('medals').innerHTML=MED.map((x,i)=>`<div class="${W[i]?'':'off'}">${medal(x[2],i)}<b>${x[0]}</b><span class="soft">${x[1]}</span></div>`).join('');
   const c=conf();$('setN').value=c.n;$('setA').value=c.a;$('setP').value=c.p?1:0;$('setSrc').value=c.src;$('setAuto').value=c.auto?1:0;
+  $('shUrl').value=shUrl();
+  if(!$('shst').dataset.t)$('shst').textContent=shUrl()?(c.shAt?'ต่อชีตไว้แล้ว ส่งล่าสุดเมื่อ '+new Date(c.shAt).toLocaleString('th-TH'):'ต่อชีตไว้แล้ว ยังไม่เคยส่งสำเร็จ'):'ยังไม่ได้ต่อชีต';
   const O=own(),P=pool();$('srcNote').textContent=`คลังคำตอนนี้: คลัง TOEIC ${BASE.length} คำ + คำของฉัน ${O.length} คำ แฟลชการ์ดและเกมจับคู่กำลังใช้ ${P.length} คำ (${SRC[c.src]}) ตัวเลขผลงานด้านบนนับจากคำทั้งหมดเสมอ`;note();if(!$('keyst').dataset.t)keyst(localStorage[KEYK]?'มีคีย์เก็บไว้ในเบราว์เซอร์นี้แล้ว (ซ่อนไว้)':'ยังไม่มีคีย์ ถ้าไม่ใส่ จะค้นได้เฉพาะคำในคลัง')}
 for(const [i,k,n] of[['setN','n',1],['setA','a'],['setP','p',1],['setSrc','src'],['setAuto','auto',1]])$(i).onchange=e=>{put('settings',{...conf(),[k]:n?+e.target.value:e.target.value});
   if(k==='a')say('Keep climbing.');if(k==='src'){G=null;toast('เปลี่ยนชุดคำฝึกเป็น '+SRC[conf().src])}if(k==='src'||k==='auto')drawProgress()};
@@ -308,6 +384,23 @@ function route(){const v=location.hash.slice(1);view=V[v]?v:'map';for(const k in
 const go=v=>{if(location.hash==='#'+v)route();else location.hash=v};
 const ACT={say:e=>say(e.dataset.w),slow:e=>say(e.dataset.w,.6),flip:()=>{if(!open){open=true;drawReview('flip')}},g:e=>answer(+e.dataset.g),undo:back,
   go:()=>{if(next==='more'){build(null,5);go('review')}else go(next)},tomatch:()=>{G=null;go('match')},due:()=>{build();drawReview(true)},more:()=>{build(null,5)?drawReview(true):toast('เรียนครบทุกคำในคลังแล้ว ค้นคำใหม่มาเพิ่มได้')},
+  shsave:()=>{const u=$('shUrl').value.trim(),s=$('shSec').value.trim();
+    if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/.test(u))return shst('ลิงก์ยังไม่ถูก ต้องเป็นลิงก์ที่ลงท้ายด้วย /exec จากหน้า Deploy > Web app');
+    localStorage[SHU]=u;localStorage[SHS]=s;$('shSec').value='';pushSheet([today()])},
+  shall:()=>{const ds=days().map(d=>d[0]);if(!ds.length)return shst('ยังไม่มีประวัติให้ส่ง ทบทวนสักรอบก่อน');pushSheet(ds)},
+  shoff:()=>{delete localStorage[SHU];delete localStorage[SHS];$('shUrl').value='';$('shSec').value='';shst('ลบลิงก์แล้ว จะไม่ส่งข้อมูลขึ้นชีตอีก')},
+  shcode:()=>{const d=$('dlg');d.innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2>ติดตั้งชีต 6 ขั้นตอน</h2><button class="btn" data-a="close">ปิด</button></div>
+<ol style="padding-left:20px;line-height:1.9">
+<li>สร้าง Google Sheet เปล่าขึ้นมาหนึ่งไฟล์</li>
+<li>ในชีตนั้น เมนู <b>ส่วนขยาย</b> (Extensions) เลือก <b>Apps Script</b></li>
+<li>ลบโค้ดเดิมในช่องให้หมด แล้ววางโค้ดข้างล่างนี้แทน จากนั้นแก้คำว่า <b>เปลี่ยนคำลับนี้ด้วย</b> เป็นคำลับของคุณเอง แล้วกดบันทึก</li>
+<li>กด <b>Deploy</b> เลือก <b>New deployment</b> ตรงรูปเฟือง เลือก <b>Web app</b></li>
+<li>ตั้ง <b>Execute as: Me</b> และ <b>Who has access: Anyone</b> แล้วกด Deploy ครั้งแรกจะให้กด Authorize ยอมรับสิทธิ์ของตัวเอง</li>
+<li>คัดลอก <b>Web app URL</b> ที่ลงท้ายด้วย /exec มาวางในเว็บ พร้อมคำลับเดียวกัน แล้วกดบันทึกและทดสอบ</li></ol>
+<p class="soft">Who has access ต้องเป็น Anyone ไม่งั้นเบราว์เซอร์จะยิงไม่ถึง ตัวสคริปต์ยังกันด้วยคำลับอยู่ และชีตยังเป็นของคุณคนเดียว</p>
+<div class="imp"><pre style="margin:0;white-space:pre-wrap;font:12px/1.6 ui-monospace,monospace">${h(GAS)}</pre></div>
+<button class="btn go" data-a="shcopy">คัดลอกโค้ด</button>`;d.showModal();d.scrollTop=0},
+  shcopy:async()=>{try{await navigator.clipboard.writeText(GAS);toast('คัดลอกโค้ดแล้ว')}catch{toast('คัดลอกไม่ได้ ลองกดค้างที่โค้ดแล้วเลือกคัดลอก')}},
   impgo:e=>doImport(e.dataset.d==='1'),
   fmt:()=>{const d=$('dlg');d.innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2>รูปแบบที่อ่านได้</h2><button class="btn" data-a="close">ปิด</button></div>
 <p>หนึ่งคำต่อหนึ่งบรรทัด คั่นคำอังกฤษกับคำแปลด้วยเครื่องหมายใดก็ได้ต่อไปนี้ จุลภาค เส้นตั้ง แท็บ อัฒภาค เท่ากับ ทวิภาค ยัติภังค์ที่มีเว้นวรรคขนาบ หรือเว้นวรรคติดกันสามเคาะขึ้นไป เลขลำดับหน้าบรรทัดจะถูกตัดให้เอง</p>
