@@ -323,13 +323,15 @@ function rowsFrom(txt){const out=[],skip=[];
   for(const raw of txt.split(/\r?\n/)){
     let s=raw.replace(/[\u00a0\u200b]/g,' ').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,' ').trim();
     if(!s)continue;
-    s=s.replace(/^(\d{1,4})\s*[.)\]]\s+/,'').trim();if(!s)continue;
+    /* ตัดเลขลำดับหน้าบรรทัด รับทั้ง 1. 1) 1] และ 1 เฉย ๆ แต่ต้องตามด้วยตัวอักษรจริง */
+    s=s.replace(/^\d{1,4}[.)\]]?[ \t]+(?=[A-Za-z\u0E00-\u0E7F])/,'').trim();if(!s)continue;
     const bar=s.split('|').map(x=>x.trim()),full=bar.length>=4&&bar.length<=6;
-    let parts=full?bar:s.split(SEPR).map(x=>x.trim()).filter(Boolean);
-    /* PDF ส่วนมากคั่นคำอังกฤษกับคำแปลด้วยเว้นวรรคเดียว ถ้าไม่มีตัวคั่นอื่นเลย ให้ตัดตรงรอยต่ออังกฤษ-ไทย */
-    if(parts.length===1&&THC.test(s)&&/[A-Za-z]/.test(s)){
-      const m=s.match(/^(.*?[A-Za-z0-9.)\]'’])\s*([\u0E00-\u0E7F].*)$/);
-      if(m)parts=[m[1].trim(),m[2].trim()]}
+    let parts;
+    if(full)parts=bar;
+    else{/* ตารางใน PDF มักคั่นคำอังกฤษกับคำแปลด้วยเว้นวรรคเดียว ตัดตรงรอยต่ออังกฤษ-ไทยก่อน แล้วค่อยแยกคำแปลด้วยตัวคั่นปกติ */
+      const m=s.match(/^([A-Za-z][A-Za-z0-9 '’.()\-]*?)\s*([\u0E00-\u0E7F].*)$/);
+      parts=m?[m[1].replace(/[\s,;:|=\-–—]+$/,''),...m[2].split(SEPR).map(x=>x.trim()).filter(Boolean)]
+             :s.split(SEPR).map(x=>x.trim()).filter(Boolean)}
     const r=mk(parts,full);
     if(r)out.push(r);else if(/[A-Za-z]/.test(s)||THC.test(s))skip.push(s.slice(0,70))}
   return{out,skip}}
