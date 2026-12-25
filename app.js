@@ -141,23 +141,36 @@ function stash(w){const id=idOf(w),c=D['c.'+id];if(BM.has(id)||c&&(c.w||c.del))r
 function resCard(w,i){const id=idOf(w),has=inDeck(id),lib=inLib(id);return`<div class="res">${!has&&lib?'<p class="soft">อยู่ในคลังคำแล้ว ใช้ในเกมจับคู่ได้ กดปุ่มล่างเพื่อดันขึ้นมาเรียนก่อน</p>':''}<div class="top"><div><h3 lang="en">${h(w.w)}</h3><p class="soft">${w.ipa?'/'+h(w.ipa)+'/ ':''}${h(w.pos)}</p></div>${snd(w.w)}</div><p class="d" style="font-size:19px">${h(w.th)}</p>${w.ex?`<p lang="en">${h(w.ex)}</p><p class="soft">${h(w.exTh)}</p>`:''}<button class="btn" data-a="save" data-i="${i}" ${has?'disabled':''}>${has?'อยู่ในกองฝึกแล้ว':'เก็บเข้ากองฝึก'}</button></div>`}
 function drawFound(){const r=$('result');if(!found){r.innerHTML='';return}
   r.innerHTML=(found.wait?`<div class="res"><p>${h(found.wait)}</p><button class="btn" data-a="stop">หยุดค้น</button></div>`:'')+(found.msg?`<div class="res"><p>${h(found.msg)}</p></div>`:'')+(found.items?.length>1?`<button class="btn" data-a="saveall" style="margin-top:14px">เก็บทั้ง ${found.items.length} คำเข้ากองฝึก</button>`:'')+(found.items||[]).map(resCard).join('')+(found.ai&&found.items?.length?'<p style="margin-top:10px">คำแปลนี้มาจาก AI (Gemini) อาจคลาดเคลื่อนได้ คำสำคัญควรเช็กกับพจนานุกรมอีกครั้ง</p>':'')}
-const ERR={no_key:'ยังไม่ได้ใส่ Gemini API key ไปที่แท็บ ผลงาน แล้วเลื่อนลงไปที่ “ค้นด้วย AI ฟรี”',bad_key:'Gemini ไม่รับคีย์นี้ ตรวจว่าคัดลอกมาครบ หรือสร้างคีย์ใหม่ใน Google AI Studio',rate_limited:'โควตาฟรีของ Gemini หมดหรือเรียกถี่เกินไป รอสักครู่หรือรอวันถัดไป (โควตาดูได้ใน Google AI Studio)',no_model:'ไม่พบรุ่น AI ที่ใช้ได้กับคีย์นี้',net:'เชื่อมต่อ Gemini ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง',bad_reply:'AI ตอบกลับมาในรูปแบบที่อ่านไม่ได้ ลองค้นอีกครั้ง'};
-const API='https://generativelanguage.googleapis.com/v1beta',gerr=n=>({code:n===429?'rate_limited':n===400||n===401||n===403?'bad_key':n===404?'no_model':'net'});
+const ERR={no_key:'ยังไม่ได้ใส่ Gemini API key ไปที่แท็บ ผลงาน แล้วเลื่อนลงไปที่ “ค้นด้วย AI ฟรี”',bad_key:'Gemini ไม่รับคีย์นี้ ตรวจว่าคัดลอกมาครบ หรือสร้างคีย์ใหม่ใน Google AI Studio',rate_limited:'โควตาฟรีของ Gemini หมดหรือเรียกถี่เกินไป รอสักครู่หรือรอวันถัดไป (โควตาดูได้ใน Google AI Studio)',no_model:'ไม่พบรุ่น AI ที่ใช้ได้กับคีย์นี้',net:'ต่อ Gemini ไม่ได้ คำขอถูกปัดตกก่อนถึงปลายทาง (เน็ตหลุด, ตัวบล็อกโฆษณา หรือโหมดส่วนตัวของเบราว์เซอร์)',bad_reply:'AI ตอบกลับมาในรูปแบบที่อ่านไม่ได้ ลองค้นอีกครั้ง',http:'Gemini ปฏิเสธคำขอนี้',blocked:'Gemini ไม่ยอมตอบคำค้นนี้ (ตัวกรองเนื้อหา)'};
+const API='https://generativelanguage.googleapis.com/v1beta';
+async function gerr(r){let d='';try{d=String((await r.json())?.error?.message||'').slice(0,200)}catch{}const n=r.status;
+  return{code:n===429?'rate_limited':n===401||n===403?'bad_key':n===400?/api[\s_-]?key/i.test(d)?'bad_key':'http':n===404?'no_model':'http',st:n,det:d}}
+const emsg=e=>(ERR[e?.code]||'ค้นไม่สำเร็จ')+(e?.st?` [HTTP ${e.st}]`:'')+(e?.det?' — '+e.det:'');
 const b64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(b)});
-async function gModel(key,sig,force){let m=localStorage[MODK];if(m&&!force)return m;let r;
-  try{r=await fetch(API+'/models?pageSize=200',{headers:{'x-goog-api-key':key},signal:sig})}catch(e){throw e.name==='AbortError'?e:{code:'net'}}
-  if(!r.ok)throw gerr(r.status);
+/* คืนรายชื่อรุ่นที่ลองได้ เรียงจากน่าใช้ที่สุด เผื่อรุ่นแรกใช้ไม่ได้จะได้ไล่ตัวถัดไป */
+async function gList(key,sig,force){const c=localStorage[MODK];
+  if(c&&!force){try{const a=JSON.parse(c);if(Array.isArray(a)&&a.length)return a}catch{}}
+  let r;try{r=await fetch(API+'/models?pageSize=200',{headers:{'x-goog-api-key':key},signal:sig})}catch(e){throw e.name==='AbortError'?e:{code:'net',det:String(e&&e.message||e)}}
+  if(!r.ok)throw await gerr(r);
   const ms=((await r.json()).models||[]).filter(x=>x.supportedGenerationMethods?.includes('generateContent')).map(x=>x.name.replace('models/','')),ver=n=>+(n.match(/gemini-(\d+(?:\.\d+)?)/)||[0,0])[1];
-  m=ms.find(n=>n==='gemini-flash-latest')||ms.filter(n=>/^gemini-[\d.]+-flash/.test(n)&&!/lite|image|tts|live|audio|robot|computer|exp|thinking|vision|8b/.test(n)).sort((x,y)=>/preview/.test(x)-/preview/.test(y)||ver(y)-ver(x))[0];
-  if(!m)throw{code:'no_model'};localStorage[MODK]=m;return m}
+  const ok=ms.filter(n=>/flash/.test(n)&&!/lite|image|tts|live|audio|robot|computer|exp|thinking|vision|8b|embedding/.test(n)).sort((x,y)=>/preview/.test(x)-/preview/.test(y)||ver(y)-ver(x));
+  const num=ok.filter(n=>/^gemini-[\d.]+-flash/.test(n)),cand=[...new Set([...num,...ok,...ms])].slice(0,4);
+  if(!cand.length)throw{code:'no_model'};localStorage[MODK]=JSON.stringify(cand);return cand}
 async function sample(prompt,sig,imgs){const key=localStorage[KEYK];if(!key)throw{code:'no_key'};
   const parts=[{text:prompt}];for(const b of imgs||[])parts.push({inline_data:{mime_type:b.type||'image/jpeg',data:await b64(b)}});
-  for(let t=0;t<2;t++){const m=await gModel(key,sig,t);let r;
-    try{r=await fetch(`${API}/models/${m}:generateContent`,{method:'POST',signal:sig,headers:{'x-goog-api-key':key,'content-type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{responseMimeType:'application/json',temperature:.2}})})}catch(e){throw e.name==='AbortError'?e:{code:'net'}}
-    if(r.status===404&&!t){delete localStorage[MODK];continue}
-    if(!r.ok)throw gerr(r.status);
-    const tx=((await r.json()).candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');
-    try{return JSON.parse(tx)}catch{try{return JSON.parse(tx.slice(tx.search(/[{[]/),Math.max(tx.lastIndexOf('}'),tx.lastIndexOf(']'))+1))}catch{throw{code:'bad_reply'}}}}}
+  let cand=await gList(key,sig,false),last=null;
+  for(let pass=0;pass<2;pass++){const tried=JSON.stringify(cand);
+    for(const m of cand){let r;
+      try{r=await fetch(`${API}/models/${m}:generateContent`,{method:'POST',signal:sig,headers:{'x-goog-api-key':key,'content-type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{responseMimeType:'application/json',temperature:.2}})})}
+      catch(e){throw e.name==='AbortError'?e:{code:'net',det:String(e&&e.message||e)}}
+      if(r.ok){const j=await r.json(),tx=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');
+        if(!tx)throw{code:'blocked',det:String(j.promptFeedback?.blockReason||j.candidates?.[0]?.finishReason||'')};
+        try{return JSON.parse(tx)}catch{try{return JSON.parse(tx.slice(tx.search(/[{[]/),Math.max(tx.lastIndexOf('}'),tx.lastIndexOf(']'))+1))}catch{throw{code:'bad_reply',det:tx.slice(0,90)}}}}
+      last=await gerr(r);last.det=(last.det?last.det+' ':'')+'(รุ่น '+m+')';
+      if(last.st===404||last.st===400&&last.code!=='bad_key')continue;
+      throw last}
+    if(pass)break;delete localStorage[MODK];cand=await gList(key,sig,true);if(JSON.stringify(cand)===tried)break}
+  throw last||{code:'no_model'}}
 const FMT='ตอบเป็น JSON อย่างเดียว รูปแบบ {"note":string,"items":[{"w":"คำอังกฤษรูปพื้นฐาน","pos":"n. หรือ v. ฯลฯ","ipa":"IPA แบบอเมริกัน ไม่ใส่เครื่องหมาย /","th":"ความหมายไทยสั้น กระชับ คั่นความหมายต่างกันด้วย ,","ex":"ประโยคตัวอย่างอังกฤษสั้น ๆ แนว TOEIC","exTh":"คำแปลประโยค"}]} ';
 async function askAI(prompt,wait,images){if(!localStorage[KEYK]){found={msg:ERR.no_key};return drawFound()}
   ctl?.abort();const c=ctl=new AbortController();found={wait};drawFound();
@@ -166,7 +179,7 @@ async function askAI(prompt,wait,images){if(!localStorage[KEYK]){found={msg:ERR.
     let got=0;if(conf().auto)for(const x of items)got+=stash(x);
     found={items,ai:1,msg:String(r?.note||'')||(items.length?'':'ไม่พบคำศัพท์ ลองสะกดใหม่หรือใช้รูปที่ชัดขึ้น')};if(items.length)bump({look:1});
     if(got){drawList();toast('เก็บเข้าคลังคำแล้ว '+got+' คำ ใช้ในเกมจับคู่ได้เลย')}}
-  catch(e){if(c!==ctl)return;found=e?.name==='AbortError'?null:{msg:ERR[e?.code]||'ค้นไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง'}}
+  catch(e){if(c!==ctl)return;found=e?.name==='AbortError'?null:{msg:emsg(e)}}
   drawFound()}
 $('ask').onsubmit=e=>{e.preventDefault();const q=$('q').value.trim().slice(0,300);if(!q)return $('q').focus();$('q').blur();const l=q.toLowerCase(),hit=all().filter(w=>w.w.toLowerCase()===l||w.th.split(', ').includes(q));
   if(hit.length){ctl?.abort();ctl=null;found={items:hit};bump({look:1});return drawFound()}
@@ -209,7 +222,7 @@ const ACT={say:e=>say(e.dataset.w),slow:e=>say(e.dataset.w,.6),flip:()=>{if(!ope
   go:()=>{if(next==='more'){build(null,5);go('review')}else go(next)},tomatch:()=>{G=null;go('match')},due:()=>{build();drawReview(true)},more:()=>{build(null,5)?drawReview(true):toast('เรียนครบทุกคำในคลังแล้ว ค้นคำใหม่มาเพิ่มได้')},
   tile:e=>tap(+e.dataset.i,e),again:newGame,tosearch:()=>go('search'),toset:()=>{go('progress');setTimeout(()=>$('setSrc')?.scrollIntoView({block:'center'}),80)},camp:e=>camp(+e.dataset.i),close:()=>$('dlg').close(),drill:e=>{build(BASE.filter(w=>w.camp===+e.dataset.i).map(w=>w.id));$('dlg').close();go('review')},
   savekey:async()=>{const v=$('setK').value.trim();if(!v)return toast('วางคีย์ในช่องก่อน');localStorage[KEYK]=v;delete localStorage[MODK];$('setK').value='';$('keyst').dataset.t=1;keyst('กำลังทดสอบ…');
-    try{keyst('ใช้ได้ รุ่นที่เลือกให้: '+await gModel(v,undefined,true))}catch(e){keyst(ERR[e?.code]||ERR.net)}},
+    try{const c=await gList(v,undefined,true);keyst('ใช้ได้ จะลองรุ่นนี้ก่อน: '+c[0]+(c.length>1?' (สำรอง '+c.slice(1).join(', ')+')':''))}catch(e){keyst(emsg(e))}},
   delkey:()=>{delete localStorage[KEYK];delete localStorage[MODK];$('keyst').dataset.t=1;keyst('ลบคีย์ออกจากเครื่องนี้แล้ว')},
   exp:()=>{const x=document.createElement('a');x.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,D})],{type:'application/json'}));x.download='hueb-backup-'+today()+'.json';document.body.append(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(x.href),5000)},
   filt:e=>{filt=e.dataset.k;shown=40;drawList()},morelist:()=>{shown+=60;drawList()},stop:()=>ctl?.abort(),save:e=>{save(+e.dataset.i);drawFound();drawList()},saveall:()=>{found.items.forEach((_,i)=>save(i));drawFound();drawList();toast('เก็บแล้ว คำพวกนี้จะมาก่อนในกองคำใหม่')},
